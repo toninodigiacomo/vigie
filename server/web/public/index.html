@@ -204,6 +204,92 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .rows.reorder > div.row { grid-template-columns: 2rem 1fr 5.5rem; } .rows.reorder .sched { display: none; } }
 /* Logo */
 .brand .logo { display: block; width: 28px; height: 28px; }
+/* Security page */
+.todos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.todos li.todo { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: .9rem .5rem; border-bottom: 1px solid var(--line); align-items: start; }
+.todos .badge { justify-self: start; }
+.todo-main { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.todo-main .why { color: var(--muted); font-size: .85rem; }
+.todo-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .2rem; }
+.todo-actions input[type=text] { width: 14rem; max-width: 100%; padding: .3rem .5rem; }
+.chip.add { color: var(--err); border-color: var(--err); background: var(--err-bg); font-weight: 700; }
+.chip.del { color: var(--muted); text-decoration: line-through; }
+.chip small { color: var(--muted); font-size: .72rem; }
+.rows.devices > div.row { grid-template-columns: 8.5rem minmax(10rem, 1.2fr) 9.5rem minmax(10rem, 1.6fr) 8.5rem; }
+.rows.devices > div.row.open { background: var(--surface); }
+.rows.netevents > * { grid-template-columns: 9.5rem 9rem minmax(8rem, 1fr) 1.2fr; font-size: .88rem; }
+.dev-name { all: unset; cursor: pointer; display: block; min-width: 0; }
+.dev-name:focus-visible { outline: 2px solid var(--run); outline-offset: 3px; border-radius: 3px; }
+.dev-name strong { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.star { color: var(--warn); }
+.mono { font-family: var(--mono); font-size: .85rem; }
+.dev-edit { display: grid; gap: .75rem; padding: 1rem .75rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--surface); max-width: 100%; }
+.dev-edit .field { max-width: 32rem; }
+.sec-filter { max-width: 24rem; margin: 0 0 .75rem; }
+@media (max-width: 760px) {
+  .todos li.todo { grid-template-columns: 1fr; gap: .4rem; }
+  .rows.devices > div.row { grid-template-columns: 1fr; gap: .4rem; }
+  .rows.netevents > * { grid-template-columns: 1fr 1fr; }
+}
+/* Network map: metro lines, vertical trunk on the left */
+.maptools { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; margin: .75rem 0 1rem; }
+.maptools input[type=text] { width: 20rem; max-width: 100%; }
+.legend { display: inline-flex; gap: .4rem; align-items: center; color: var(--muted); font-size: .82rem; }
+.lg { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; border: 3px solid var(--muted); margin-left: .5rem; }
+.lg.high { border-color: var(--err); } .lg.watch { border-color: var(--warn); } .lg.off { border-style: dotted; }
+.netmap { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; align-items: start; }
+.metro { position: relative; padding-left: 2.6rem; }
+.metro::before { content: ""; position: absolute; left: .65rem; top: .3rem; bottom: .6rem; width: 6px; border-radius: 3px; background: var(--ink); }
+.metro-head { margin: 0 0 1rem; font-size: .8rem; color: var(--muted); }
+.mline { position: relative; margin: 0 0 1.5rem .3rem; padding: 0 0 .1rem 1.2rem; border-left: 6px solid var(--c); }
+.mline::before { content: ""; position: absolute; left: calc(-2.25rem - 6px); top: .62rem; width: 2.25rem; height: 6px; background: var(--c); }
+.mline::after { content: ""; position: absolute; left: calc(-2.25rem - 6px - .35rem); top: .32rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); }
+.mline h3 { margin: 0 0 .35rem; padding-top: .1rem; font-size: .95rem; }
+.mline h3 .muted { font-weight: 400; margin-left: .3rem; }
+.mline ol { list-style: none; margin: 0; padding: 0; }
+.st { all: unset; position: relative; display: flex; gap: .55rem; align-items: baseline; padding: .28rem .4rem .28rem 0; cursor: pointer; border-radius: 4px; max-width: 100%; }
+.st b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st small { color: var(--muted); font-family: var(--mono); font-size: .76rem; flex: none; }
+.st::before { content: ""; position: absolute; left: calc(-1.2rem - 3px - .55rem); top: .5rem; width: .6rem; height: .6rem; border-radius: 50%;
+  background: var(--paper); border: 3px solid var(--c); }
+.st:hover b, .st:focus-visible b { text-decoration: underline; }
+.st:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+.st.off b { color: var(--muted); font-weight: 400; }
+.st.off::before { border-style: dotted; border-color: var(--muted); }
+.st.risk-high::before { border-color: var(--err); box-shadow: 0 0 0 3px var(--err-bg); }
+.st.risk-watch::before { border-color: var(--warn); box-shadow: 0 0 0 3px var(--warn-bg); }
+.st.sel::before { background: var(--c); }
+.st.sel.risk-high::before { background: var(--err); }
+.devpanel { position: sticky; top: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.2rem; }
+.devpanel h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.devpanel .badges { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .75rem; }
+.devpanel .facts { grid-template-columns: 6.5rem 1fr; font-size: .88rem; }
+.devpanel .dev-edit { padding: .75rem 0 0; background: none; border: 0; border-top: 1px solid var(--line); margin-top: .75rem; }
+.decision { border: 0; padding: 0; margin: 0; display: grid; gap: .3rem; }
+.decision legend { font-weight: 700; margin-bottom: .3rem; }
+.allow-form { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; margin: .75rem 0 .5rem; }
+.allow-form .field { min-width: 10rem; flex: 1 1 10rem; max-width: 16rem; }
+.allow-form .check { padding-bottom: .5rem; }
+details.import { margin: 0 0 1.25rem; }
+details.import summary { cursor: pointer; color: var(--run); font-weight: 600; }
+details.import textarea { width: 100%; max-width: 46rem; font-family: var(--mono); font-size: .85rem; }
+@media (max-width: 900px) {
+  .netmap { grid-template-columns: 1fr; }
+  .devpanel { position: static; }
+}
+.mline h3 .ranges { display: block; font-weight: 400; font-size: .74rem; color: var(--muted); font-family: var(--mono); }
+.rows.families > div.row { grid-template-columns: 4.6rem 2.6rem minmax(9rem, 1fr) minmax(12rem, 1.6fr) 6.5rem auto; gap: .6rem; padding: .55rem .5rem; }
+.rows.families input[type=text] { padding: .35rem .55rem; }
+.rows.families .moves { display: flex; gap: .3rem; }
+.rows.families .moves .btn { padding: .2rem .5rem; }
+.fam-color { width: 2.4rem; height: 2rem; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+.fam-actions { display: flex; gap: .4rem; }
+.fam-help { margin-top: .5rem; }
+.oor { display: block; color: var(--warn); }
+@media (max-width: 760px) {
+  .rows.families > div.row { grid-template-columns: 2.6rem 1fr; }
+  .rows.families .moves, .rows.families > div.row > :nth-child(n+4) { grid-column: 1 / -1; }
+}
 /* Language selector */
 .lang { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .85rem; }
 .lang select { width: auto; padding: .25rem 1.6rem .25rem .5rem; font-size: .85rem; border-radius: 6px; }
@@ -220,6 +306,7 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
     <nav class="main" hidden>
       <a href="#/" data-nav="dashboard"></a>
       <a href="#/servers" data-nav="servers"></a>
+      <a href="#/security" data-nav="security"></a>
       <a href="#/audit" data-nav="audit"></a>
       <a href="#/settings" data-nav="settings"></a>
     </nav>
@@ -238,6 +325,130 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 const I18N = {
   en: {
     'lang.name': 'English', 'lang.label': 'Language', 'locale': 'en-GB',
+    "nav.security": "Security",
+    "sec.families": "Families and ranges",
+    "sec.families_intro": "Each device goes to the family whose address ranges contain its IP. A family chosen by hand on a device takes precedence. The order of the families is the order of the lines on the map.",
+    "sec.fam_name": "Family name",
+    "sec.fam_name_ph": "New family, e.g. Servers",
+    "sec.fam_ranges": "Address ranges",
+    "sec.fam_color": "Line colour",
+    "sec.fam_count_one": "{n} device",
+    "sec.fam_count_other": "{n} devices",
+    "sec.fam_add": "Add the family",
+    "sec.fam_delete": "Delete",
+    "sec.fam_confirm_delete": "Delete this family? Its devices keep their name and settings; those placed in it by hand keep the family name, without ranges.",
+    "sec.fam_ranges_help": "Ranges: an address (192.168.1.6), a range (192.168.1.2-9 or 192.168.1.2-192.168.1.9) or a network (192.168.1.64/28), separated by commas. Ranges of two families may not overlap. Leave empty for a family you assign by hand only.",
+    "sec.family_auto": "{family} (from its IP)",
+    "sec.family_help": "Empty: family given by the address ranges.",
+    "sec.out_of_range": "Its IP is outside the ranges of its family, {family} ({ranges}): check its DHCP reservation, or its family.",
+    "sec.out_of_range_short": "IP outside its family's ranges",
+    "err.family_not_found": "Family not found",
+    "sec.fam_defaults": "Network|Servers|Computers|Phones & tablets|Family|Home automation & IoT|Multimedia|Guests",
+    "sec.fam_rejected": "Refused",
+    "sec.fam_new": "Not identified",
+    "sec.fam_none": "No family",
+    "sec.panel_hint": "Click a station for its details.",
+    "sec.online": "Online",
+    "sec.allowed": "Allowed",
+    "sec.state_rejected": "Refused, present",
+    "sec.state_blocked": "Refused",
+    "sec.state_waiting": "Allowed, not seen yet",
+    "sec.never_seen": "never seen",
+    "sec.online_one": "online",
+    "sec.offline": "offline",
+    "sec.vendor": "Vendor",
+    "sec.dhcp_name": "DHCP name",
+    "sec.seen": "Last seen",
+    "sec.ports": "Ports",
+    "sec.family": "Family",
+    "sec.decision": "On the network",
+    "sec.dec_approved": "Allowed",
+    "sec.dec_rejected": "Refused: alert when it shows up",
+    "sec.dec_pending": "To decide",
+    "sec.map": "Network map",
+    "sec.map_intro": "One line per family of devices, branched on the LAN. A logical view, not the physical cabling.",
+    "sec.map_search": "Search an IP, a name, a MAC",
+    "sec.show_offline": "Show offline devices",
+    "sec.lg_high": "high risk",
+    "sec.lg_watch": "to review",
+    "sec.lg_off": "offline",
+    "sec.trunk": "Internet → router → LAN {nets}",
+    "sec.allowed_list": "Allowed devices",
+    "sec.allowed_intro": "Every MAC address seen on the network and not in this list is reported. Add your devices before they show up, one by one or from a list.",
+    "sec.allow": "Allow",
+    "sec.reject": "Refuse",
+    "sec.allow_now": "Allow it after all",
+    "sec.rejected_back": "Refused device back on the network ({ago}).",
+    "sec.add_allowed": "Add to the list",
+    "sec.import": "Import a list of MAC addresses",
+    "sec.import_help": "One device per line: MAC; name; family; important (yes/no). Only the MAC is required. Separators: semicolon, tab or comma. Lines starting with # are ignored.",
+    "sec.import_go": "Import",
+    "sec.export": "Export the list (CSV)",
+    "sec.added": "Device added to the allowed list.",
+    "sec.updated": "This device was already known: it is now allowed.",
+    "sec.confirm_reject": "Refuse this device? It stays known, and is reported as soon as it shows up on the network.",
+    "sec.saved": "Saved.",
+    "sec.imported": "{a} device(s) added, {u} updated.",
+    "sec.import_errors": "Lines ignored (invalid MAC): {lines}.",
+    "sec.ev_rejected": "Refused, back",
+    "err.mac_invalid": "Invalid MAC address: 12 hexadecimal digits expected, for example 74:56:3c:54:77:4e",
+    "sec.title": "Security",
+    "sec.unknown": "Unknown device",
+    "sec.empty": "No network scan yet. Add a \"Network scan\" service to the server that routes your network (your router), then run it: every device it finds will be listed here.",
+    "sec.empty_action": "Go to the servers",
+    "sec.all_good": "Nothing to report.",
+    "sec.issues_one": "{n} point needs your attention.",
+    "sec.issues_other": "{n} points need your attention.",
+    "sec.devices_one": "{n} known device",
+    "sec.devices_other": "{n} known devices",
+    "sec.last_scan": "last scan {ago}",
+    "sec.scan_ok": "Scan OK",
+    "sec.scan_stale": "Scan late",
+    "sec.scan_line": "on {server}, {ago}, {n} device(s), {nets}",
+    "sec.no_portscan": "ports not scanned",
+    "sec.todo": "To review",
+    "sec.first_run": "First scan of a network you already know?",
+    "sec.approve_all": "Approve all {n}",
+    "sec.confirm_all": "Approve every device currently listed as new, with the ports they expose now? Check the list first: a device approved by mistake will no longer be reported.",
+    "sec.name": "Name",
+    "sec.name_ph": "Name, e.g. \"Laundry camera\"",
+    "sec.important": "Important",
+    "sec.approve": "Approve",
+    "sec.forget": "Forget",
+    "sec.confirm_forget": "Forget this device? If it shows up again, it will be reported as new.",
+    "sec.accept_ports": "Accept these ports",
+    "sec.unwatch": "Stop watching it",
+    "sec.ports_changed": "{n} port(s) opened, {m} closed since they were approved.",
+    "sec.absent_since": "Not seen since {ago} ({ip}).",
+    "sec.state_new": "New",
+    "sec.state_ports": "Ports changed",
+    "sec.state_absent": "Missing",
+    "sec.state_ok": "Allowed",
+    "sec.ports_unknown": "not scanned yet",
+    "sec.no_ports": "no open port",
+    "sec.no_mac": "no MAC address (routed)",
+    "sec.private_mac": "private MAC",
+    "sec.private_mac_hint": "Private (randomised) MAC address: usually a phone, tablet or laptop. Its address can change, and it will then show up as new again. On your own devices, turn off the private Wi-Fi address for your home network.",
+    "sec.static": "reserved",
+    "sec.static_hint": "Address reserved in the router's DHCP",
+    "sec.missing": "missing, seen {ago}",
+    "sec.inventory": "Inventory",
+    "sec.filter": "Filter by name, address, MAC, port…",
+    "sec.no_match": "No device matches.",
+    "sec.notes": "Notes",
+    "sec.important_long": "Important: alert when it is missing",
+    "sec.approved_long": "Approved: this device belongs on the network",
+    "sec.first_seen": "First seen {d}",
+    "sec.baseline": "approved ports: {p}",
+    "sec.events": "Events",
+    "sec.no_events": "No event yet.",
+    "sec.forgotten": "forgotten device",
+    "sec.ev_new": "New device",
+    "sec.ev_ports": "Ports",
+    "sec.ev_absent": "Missing",
+    "sec.ev_back": "Back",
+    "task.net-scan": "Network scan",
+    "param.help.net-scan.EXCLUDE": "For a fragile device that does not like being scanned (printer, old IoT device). It stays in the inventory; only its ports are not scanned.",
     'nav.dashboard': 'Dashboard', 'nav.servers': 'Servers', 'nav.audit': 'Audit log', 'nav.settings': 'Settings',
     'nav.main': 'Main navigation',
     'common.loading': 'Loading…', 'common.save': 'Save', 'common.cancel': 'Cancel', 'common.finish': 'Finish',
@@ -396,6 +607,142 @@ const I18N = {
 
   fr: {
     'lang.name': 'Français', 'lang.label': 'Langue', 'locale': 'fr-CH',
+    "nav.security": "Sécurité",
+    "sec.families": "Familles et plages",
+    "sec.families_intro": "Chaque appareil va dans la famille dont les plages contiennent son IP. Une famille choisie à la main sur un appareil reste prioritaire. L'ordre des familles est celui des lignes du plan.",
+    "sec.fam_name": "Nom de la famille",
+    "sec.fam_name_ph": "Nouvelle famille, par ex. Serveurs",
+    "sec.fam_ranges": "Plages d'adresses",
+    "sec.fam_color": "Couleur de la ligne",
+    "sec.fam_count_one": "{n} appareil",
+    "sec.fam_count_other": "{n} appareils",
+    "sec.fam_add": "Ajouter la famille",
+    "sec.fam_delete": "Supprimer",
+    "sec.fam_confirm_delete": "Supprimer cette famille ? Ses appareils gardent leur nom et leurs réglages ; ceux qui y avaient été placés à la main gardent le nom de la famille, sans plages.",
+    "sec.fam_ranges_help": "Plages : une adresse (192.168.1.6), un intervalle (192.168.1.2-9 ou 192.168.1.2-192.168.1.9) ou un réseau (192.168.1.64/28), séparés par des virgules. Les plages de deux familles ne peuvent pas se chevaucher. Laisse vide pour une famille que tu attribues seulement à la main.",
+    "sec.family_auto": "{family} (d'après l'IP)",
+    "sec.family_help": "Vide : famille donnée par les plages d'adresses.",
+    "sec.out_of_range": "Son IP est hors des plages de sa famille, {family} ({ranges}) : vérifie sa réservation DHCP, ou sa famille.",
+    "sec.out_of_range_short": "IP hors des plages de sa famille",
+    "err.family_not_found": "Famille introuvable",
+    "err.family_name_required": "Nom de famille obligatoire (60 caractères au plus)",
+    "err.family_exists": "Une famille « {name} » existe déjà",
+    "err.ranges_invalid": "Plage « {range} » invalide : indique une adresse (192.168.1.6), un intervalle (192.168.1.2-9 ou 192.168.1.2-192.168.1.9) ou un réseau (192.168.1.64/28)",
+    "err.ranges_overlap": "La plage {range} chevauche la famille « {name} »",
+    "err.color_invalid": "Couleur invalide : #rrggbb attendu",
+    "sec.fam_defaults": "Réseau|Serveurs|Postes|Téléphones & tablettes|Famille|Domotique & IoT|Multimédia|Invités",
+    "sec.fam_rejected": "Refusés",
+    "sec.fam_new": "Non identifiés",
+    "sec.fam_none": "Sans famille",
+    "sec.panel_hint": "Clique sur une station pour le détail.",
+    "sec.online": "En ligne",
+    "sec.allowed": "Autorisés",
+    "sec.state_rejected": "Refusé, présent",
+    "sec.state_blocked": "Refusé",
+    "sec.state_waiting": "Autorisé, pas encore vu",
+    "sec.never_seen": "jamais vu",
+    "sec.online_one": "en ligne",
+    "sec.offline": "hors ligne",
+    "sec.vendor": "Constructeur",
+    "sec.dhcp_name": "Nom DHCP",
+    "sec.seen": "Dernière fois",
+    "sec.ports": "Ports",
+    "sec.family": "Famille",
+    "sec.decision": "Sur le réseau",
+    "sec.dec_approved": "Autorisé",
+    "sec.dec_rejected": "Refusé : alerte s'il apparaît",
+    "sec.dec_pending": "À décider",
+    "sec.map": "Plan du réseau",
+    "sec.map_intro": "Une ligne par famille d'appareils, branchée sur le LAN. C'est une vue logique, pas le câblage physique.",
+    "sec.map_search": "Chercher une IP, un nom, une MAC",
+    "sec.show_offline": "Montrer les appareils hors ligne",
+    "sec.lg_high": "risque élevé",
+    "sec.lg_watch": "à examiner",
+    "sec.lg_off": "hors ligne",
+    "sec.trunk": "Internet → routeur → LAN {nets}",
+    "sec.allowed_list": "Appareils autorisés",
+    "sec.allowed_intro": "Toute adresse MAC vue sur le réseau et absente de cette liste est signalée. Ajoute tes appareils avant qu'ils apparaissent, un par un ou depuis une liste.",
+    "sec.allow": "Autoriser",
+    "sec.reject": "Refuser",
+    "sec.allow_now": "L'autoriser finalement",
+    "sec.rejected_back": "Appareil refusé, de retour sur le réseau ({ago}).",
+    "sec.add_allowed": "Ajouter à la liste",
+    "sec.import": "Importer une liste d'adresses MAC",
+    "sec.import_help": "Un appareil par ligne : MAC ; nom ; famille ; important (oui/non). Seule la MAC est obligatoire. Séparateurs : point-virgule, tabulation ou virgule. Les lignes commençant par # sont ignorées.",
+    "sec.import_go": "Importer",
+    "sec.export": "Exporter la liste (CSV)",
+    "sec.added": "Appareil ajouté à la liste autorisée.",
+    "sec.updated": "Cet appareil était déjà connu : il est maintenant autorisé.",
+    "sec.confirm_reject": "Refuser cet appareil ? Il reste connu, et sera signalé dès qu'il apparaît sur le réseau.",
+    "sec.saved": "Enregistré.",
+    "sec.imported": "{a} appareil(s) ajouté(s), {u} mis à jour.",
+    "sec.import_errors": "Lignes ignorées (MAC invalide) : {lines}.",
+    "sec.ev_rejected": "Refusé, de retour",
+    "err.mac_invalid": "Adresse MAC invalide : 12 chiffres hexadécimaux attendus, par exemple 74:56:3c:54:77:4e",
+    "sec.title": "Sécurité",
+    "sec.unknown": "Appareil inconnu",
+    "sec.empty": "Aucun scan du réseau pour l'instant. Ajoute un service « Scan du réseau » sur le serveur qui route ton réseau (ton routeur), puis lance-le : chaque appareil trouvé sera listé ici.",
+    "sec.empty_action": "Aller aux serveurs",
+    "sec.all_good": "Rien à signaler.",
+    "sec.issues_one": "{n} point demande ton attention.",
+    "sec.issues_other": "{n} points demandent ton attention.",
+    "sec.devices_one": "{n} appareil connu",
+    "sec.devices_other": "{n} appareils connus",
+    "sec.last_scan": "dernier scan {ago}",
+    "sec.scan_ok": "Scan à jour",
+    "sec.scan_stale": "Scan en retard",
+    "sec.scan_line": "sur {server}, {ago}, {n} appareil(s), {nets}",
+    "sec.no_portscan": "ports non analysés",
+    "sec.todo": "À examiner",
+    "sec.first_run": "Premier scan d'un réseau que tu connais déjà ?",
+    "sec.approve_all": "Tout approuver ({n})",
+    "sec.confirm_all": "Approuver tous les appareils actuellement listés comme nouveaux, avec les ports qu'ils exposent maintenant ? Vérifie la liste avant : un appareil approuvé par erreur ne sera plus signalé.",
+    "sec.name": "Nom",
+    "sec.name_ph": "Nom, par ex. « Caméra buanderie »",
+    "sec.important": "Important",
+    "sec.approve": "Approuver",
+    "sec.forget": "Oublier",
+    "sec.confirm_forget": "Oublier cet appareil ? S'il réapparaît, il sera signalé comme nouveau.",
+    "sec.accept_ports": "Accepter ces ports",
+    "sec.unwatch": "Ne plus le surveiller",
+    "sec.ports_changed": "{n} port(s) ouvert(s), {m} fermé(s) depuis leur approbation.",
+    "sec.absent_since": "Plus vu depuis {ago} ({ip}).",
+    "sec.state_new": "Nouveau",
+    "sec.state_ports": "Ports modifiés",
+    "sec.state_absent": "Absent",
+    "sec.state_ok": "Autorisé",
+    "sec.ports_unknown": "pas encore analysés",
+    "sec.no_ports": "aucun port ouvert",
+    "sec.no_mac": "pas d'adresse MAC (routé)",
+    "sec.private_mac": "MAC privée",
+    "sec.private_mac_hint": "Adresse MAC privée (aléatoire) : en général un téléphone, une tablette ou un portable. Son adresse peut changer, il réapparaîtra alors comme nouveau. Sur tes propres appareils, désactive l'adresse Wi-Fi privée pour le réseau de la maison.",
+    "sec.static": "réservée",
+    "sec.static_hint": "Adresse réservée dans le DHCP du routeur",
+    "sec.missing": "absent, vu {ago}",
+    "sec.inventory": "Inventaire",
+    "sec.filter": "Filtrer par nom, adresse, MAC, port…",
+    "sec.no_match": "Aucun appareil ne correspond.",
+    "sec.notes": "Notes",
+    "sec.important_long": "Important : alerte s'il disparaît",
+    "sec.approved_long": "Approuvé : cet appareil a sa place sur le réseau",
+    "sec.first_seen": "Vu la première fois {d}",
+    "sec.baseline": "ports approuvés : {p}",
+    "sec.events": "Événements",
+    "sec.no_events": "Aucun événement pour l'instant.",
+    "sec.forgotten": "appareil oublié",
+    "sec.ev_new": "Nouvel appareil",
+    "sec.ev_ports": "Ports",
+    "sec.ev_absent": "Absent",
+    "sec.ev_back": "De retour",
+    "task.net-scan": "Scan du réseau",
+    "param.NETWORKS": "Réseaux à analyser (CIDR, séparés par des espaces)",
+    "param.PORT_SCAN": "Analyser aussi les ports de chaque appareil",
+    "param.TOP_PORTS": "Ports TCP les plus courants analysés (0 = les 65535)",
+    "param.EXCLUDE": "Adresses à ne pas analyser (ports), séparées par des espaces",
+    "param.LEASES_FILE": "Fichier des baux DHCP (noms des appareils)",
+    "param.help.net-scan.EXCLUDE": "Pour un appareil fragile ou qui n'aime pas être scanné (imprimante, vieil objet connecté). Il reste inventorié, seuls ses ports ne sont pas analysés.",
+    "err.device_not_found": "Appareil introuvable",
+    "err.data_kind_invalid": "Type de données inconnu",
     'nav.dashboard': 'Tableau de bord', 'nav.servers': 'Serveurs', 'nav.audit': 'Journal', 'nav.settings': 'Paramètres',
     'nav.main': 'Navigation principale',
     'common.loading': 'Chargement…', 'common.save': 'Enregistrer', 'common.cancel': 'Annuler', 'common.finish': 'Fin',
@@ -886,7 +1233,7 @@ function route() {
   const h = location.hash.replace(/^#/, '') || '/';
   const parts = h.split('/').filter(Boolean);
   const nav = parts[0] === 'servers' || parts[0] === 'services' ? 'servers'
-    : parts[0] === 'audit' ? 'audit' : parts[0] === 'settings' ? 'settings' : 'dashboard';
+    : parts[0] === 'security' ? 'security' : parts[0] === 'audit' ? 'audit' : parts[0] === 'settings' ? 'settings' : 'dashboard';
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   window.scrollTo(0, 0);
   if (parts[0] === 'servers' && parts[1] === 'new') return viewServerNew();
@@ -894,6 +1241,7 @@ function route() {
   if (parts[0] === 'servers' && parts[1]) return viewServer(+parts[1]);
   if (parts[0] === 'servers') return viewServers();
   if (parts[0] === 'services' && parts[1]) return viewService(+parts[1]);
+  if (parts[0] === 'security') return viewSecurity();
   if (parts[0] === 'audit') return viewAudit();
   if (parts[0] === 'settings') return viewSettings();
   if (parts[0] && parts[0].startsWith('t-')) dashOpenAnchor = parts[0];
@@ -1545,6 +1893,369 @@ async function viewService(id) {
     } catch (e) { showError(jobBox, e); }
   });
 }
+
+// ═══ Security: network inventory reported by the net-scan task ══════════════
+// States: new (not in the allowed list), rejected (refused, back on the network),
+// blocked (refused, not present), ports (changed since approved), absent (important,
+// missing), waiting (allowed by hand, never seen yet), ok.
+const SEC_LEVEL = { new: 'warn', rejected: 'err', ports: 'err', absent: 'err', ok: 'ok', waiting: 'idle', blocked: 'idle' };
+const SEC_RISK = { new: 'watch', rejected: 'high', ports: 'high', absent: 'high' };
+/** Locally administered MAC (second hex digit 2, 6, A or E): a private, randomised address, typical of phones. */
+const isPrivateMac = m => /^.[26ae]:/i.test(m || '');
+const devName = d => d.label || d.hostname || d.vendor || t('sec.unknown');
+const shortIp = ip => ip ? '.' + ip.split('.').pop() : '—';
+const portChip = (p, cls = '') => {
+  const [k, ...svc] = String(p).split(' ');
+  return `<span class="chip ${cls}">${esc(k)}${svc.length ? ` <small>${esc(svc.join(' '))}</small>` : ''}</span>`;
+};
+const portList = d => {
+  if (d.ports === null) return `<span class="muted">${t('sec.ports_unknown')}</span>`;
+  const added = new Set(d.added.map(p => p.split(' ')[0]));
+  const chips = d.ports.map(p => portChip(p, added.has(p.split(' ')[0]) ? 'add' : ''))
+    .concat(d.removed.map(p => portChip(p, 'del')));
+  return chips.length ? `<span class="chips">${chips.join('')}</span>` : `<span class="muted">${t('sec.no_ports')}</span>`;
+};
+// Line colours: stable per family name, readable in both themes
+const SEC_PALETTE = ['#2D6CC0', '#1F8A7E', '#B5306E', '#3E8E41', '#7550D8', '#8A6A4F', '#0E7FA6', '#5A63C4'];
+const famSuggestions = () => t('sec.fam_defaults').split('|');
+
+let secData = null, secSel = null, secFilter = '', secMapQ = '', secShowOff = true;
+
+async function viewSecurity() {
+  const token = viewToken;
+  if (!secData) $app.innerHTML = `<p class="muted" style="padding:2rem 0">${t('common.loading')}</p>`;
+  try { secData = await api('admin/security'); } catch (e) { return showError($app, e); }
+  if (token !== viewToken) return;
+  clockSkew = secData.now - Math.floor(Date.now() / 1000);
+  document.getElementById('stamp').textContent = t('common.refreshed', { time: hm(secData.now) });
+  renderSecurity();
+}
+
+function secFamilies(devices) {
+  const defined = secData.families || [];
+  const fams = new Map();
+  const add = (key, name, color, d) => { if (!fams.has(key)) fams.set(key, { key, name, color, devs: [] }); fams.get(key).devs.push(d); };
+  for (const d of devices) {
+    if (d.rejected) add('~rejected', t('sec.fam_rejected'), 'var(--err)', d);
+    else if (!d.approved) add('~new', t('sec.fam_new'), '#8A939B', d);
+    else if (!d.family) add('~none', t('sec.fam_none'), '#6F7F8C', d);
+    else add('c:' + d.family.toLowerCase(), d.family, '', d);
+  }
+  const ipNum = ip => ip ? ip.split('.').reduce((a, b) => a * 256 + +b, 0) : 1e10;
+  for (const f of fams.values()) f.devs.sort((a, b) => ipNum(a.ip) - ipNum(b.ip));
+  // Defined families first, in their order; then other names; the special lines last
+  const rank = f => {
+    if (f.key[0] === '~') return 1e6 + ['~none', '~new', '~rejected'].indexOf(f.key);
+    const i = defined.findIndex(x => x.name.toLowerCase() === f.name.toLowerCase());
+    return i < 0 ? 1e5 : i;
+  };
+  const list = [...fams.values()].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  let i = 0;
+  for (const f of list) {
+    if (f.key[0] === '~') continue;
+    const def = defined.find(x => x.name.toLowerCase() === f.name.toLowerCase());
+    f.ranges = def?.ranges || '';
+    f.color = def?.color || SEC_PALETTE[i % SEC_PALETTE.length]; i++;
+  }
+  return list;
+}
+
+function secPanel(d) {
+  if (!d) {
+    const c = secData.counts, n = secData.devices;
+    const online = n.filter(x => x.present && x.seen).length;
+    return `<p class="muted">${t('sec.panel_hint')}</p>
+      <dl class="facts"><dt>${t('sec.online')}</dt><dd>${online}</dd><dt>${t('sec.allowed')}</dt><dd>${n.filter(x => x.approved).length}</dd>
+      <dt>${t('sec.state_new')}</dt><dd>${c.new}</dd><dt>${t('sec.state_rejected')}</dt><dd>${c.rejected}</dd></dl>`;
+  }
+  const presence = !d.seen ? ['sec.never_seen', 'idle'] : d.present ? ['sec.online_one', 'ok'] : ['sec.offline', 'idle'];
+  const decision = d.rejected ? 'rejected' : d.approved ? 'approved' : 'pending';
+  return `<h3>${esc(devName(d))}</h3>
+    <p class="badges"><span class="badge lv-${presence[1]}">${t(presence[0])}</span>
+      ${d.family ? `<span class="chip">${esc(d.family)}</span>` : ''}
+      ${d.state !== 'ok' && d.state !== 'waiting' ? `<span class="badge lv-${SEC_LEVEL[d.state]}">${t('sec.state_' + d.state)}</span>` : ''}</p>
+    <dl class="facts">
+      <dt>IP</dt><dd class="mono">${esc(d.ip || '—')}${d.static ? ` <span class="chip" title="${esc(t('sec.static_hint'))}">${t('sec.static')}</span>` : ''}</dd>
+      <dt>MAC</dt><dd class="mono">${esc(d.mac || t('sec.no_mac'))}${isPrivateMac(d.mac) ? `<br><small>${t('sec.private_mac')}</small>` : ''}</dd>
+      <dt>${t('sec.vendor')}</dt><dd>${esc(d.vendor || '—')}</dd>
+      <dt>${t('sec.dhcp_name')}</dt><dd>${esc(d.hostname || '—')}</dd>
+      <dt>${t('sec.seen')}</dt><dd>${d.seen ? `<span title="${esc(fullDate(d.last_seen))}">${esc(ago(d.last_seen))}</span>` : t('sec.never_seen')}</dd>
+      <dt>${t('sec.ports')}</dt><dd>${portList(d)}</dd>
+    </dl>
+    ${d.out_of_range ? msg('info', t('sec.out_of_range', { family: d.category, ranges: d.out_of_range })) : ''}
+    ${d.state === 'ports' ? `<p><button class="btn small primary" data-act="accept" data-id="${d.id}">${t('sec.accept_ports')}</button></p>` : ''}
+    <div class="dev-edit">
+      <div class="field"><label for="e-label">${t('sec.name')}</label><input type="text" id="e-label" maxlength="100" value="${esc(d.label || '')}" placeholder="${esc(d.hostname || '')}"></div>
+      <div class="field"><label for="e-cat">${t('sec.family')}</label><input type="text" id="e-cat" maxlength="60" list="dl-fam" value="${esc(d.category || '')}" placeholder="${esc(d.family_auto ? t('sec.family_auto', { family: d.family }) : '')}">
+        <span class="help">${t('sec.family_help')}</span></div>
+      <div class="field"><label for="e-notes">${t('sec.notes')} <span class="opt">${t('common.optional')}</span></label><input type="text" id="e-notes" maxlength="500" value="${esc(d.notes || '')}"></div>
+      <label class="check"><input type="checkbox" id="e-imp" ${d.important ? 'checked' : ''}> ${t('sec.important_long')}</label>
+      <fieldset class="decision"><legend>${t('sec.decision')}</legend>
+        ${['approved', 'rejected', 'pending'].map(v => `<label class="check"><input type="radio" name="e-dec" value="${v}" ${decision === v ? 'checked' : ''}> ${t('sec.dec_' + v)}</label>`).join('')}
+      </fieldset>
+      <div class="actions" style="margin-top:0"><button class="btn primary" data-act="save" data-id="${d.id}">${t('common.save')}</button>
+        <button class="btn danger" data-act="forget" data-id="${d.id}">${t('sec.forget')}</button></div>
+    </div>`;
+}
+
+function secMap(r) {
+  const q = secMapQ.toLowerCase();
+  const match = d => !q || [devName(d), d.ip, d.mac, d.vendor, d.hostname, d.category].some(v => String(v || '').toLowerCase().includes(q));
+  const devs = r.devices.filter(d => (secShowOff || (d.present && d.seen)) && match(d));
+  const fams = secFamilies(devs);
+  const nets = [...new Set(r.scans.map(s => s.networks).filter(Boolean))].join(', ') || 'LAN';
+  const lines = fams.map(f => `<section class="mline" style="--c:${f.color}">
+      <h3>${esc(f.name)} <span class="muted">${f.devs.length}</span>${f.ranges ? `<small class="ranges">${esc(f.ranges)}</small>` : ''}</h3>
+      <ol>${f.devs.map(d => {
+        const off = !d.present || !d.seen;
+        const cls = ['st', SEC_RISK[d.state] ? 'risk-' + SEC_RISK[d.state] : '', off ? 'off' : '', secSel === d.id ? 'sel' : ''].join(' ');
+        return `<li><button type="button" class="${cls}" data-dev="${d.id}" aria-pressed="${secSel === d.id}">
+          <b>${esc(devName(d))}</b><small>${esc(shortIp(d.ip))}</small></button></li>`;
+      }).join('')}</ol></section>`).join('');
+  return `<div class="maptools">
+      <input type="text" role="searchbox" id="map-q" placeholder="${esc(t('sec.map_search'))}" value="${esc(secMapQ)}" aria-label="${esc(t('sec.map_search'))}">
+      <label class="check"><input type="checkbox" id="map-off" ${secShowOff ? 'checked' : ''}> ${t('sec.show_offline')}</label>
+      <span class="legend"><i class="lg high"></i>${t('sec.lg_high')} <i class="lg watch"></i>${t('sec.lg_watch')} <i class="lg off"></i>${t('sec.lg_off')}</span>
+    </div>
+    <div class="netmap">
+      <div class="metro"><p class="metro-head">${esc(t('sec.trunk', { nets }))}</p>${lines || `<p class="empty-note">${t('sec.no_match')}</p>`}</div>
+      <aside class="devpanel" id="devpanel">${secPanel(r.devices.find(d => d.id === secSel))}</aside>
+    </div>`;
+}
+
+function renderSecurity() {
+  const r = secData;
+  const famList = `<datalist id="dl-fam">${[...new Set([...(r.families || []).map(f => f.name), ...r.devices.map(d => d.category).filter(Boolean), ...famSuggestions()])]
+    .map(f => `<option value="${esc(f)}">`).join('')}</datalist>`;
+  if (!r.scans.length && !r.devices.length) {
+    $app.innerHTML = `<section class="verdict"><h1>${t('sec.title')}</h1>
+      <p class="sub">${t('sec.empty')}</p>
+      <div class="actions"><a class="btn primary" href="#/servers">${t('sec.empty_action')}</a></div></section>
+      ${secAllowForm()}${famList}`;
+    return;
+  }
+  const c = r.counts;
+  const issues = c.new + c.ports + c.absent + c.rejected + c.stale;
+  const last = r.scans[0];
+  const order = { rejected: 0, absent: 1, ports: 2, new: 3 };
+  const todo = r.devices.filter(d => d.state in order).sort((a, b) => order[a.state] - order[b.state]);
+  const q = secFilter.toLowerCase();
+  const shown = r.devices.filter(d => !q || [devName(d), d.ip, d.mac, d.vendor, d.hostname, d.category, (d.ports || []).join(' ')]
+    .some(v => String(v || '').toLowerCase().includes(q)));
+
+  const scanLines = r.scans.map(s => `<li><span class="badge lv-${s.stale ? 'err' : 'ok'}">${t(s.stale ? 'sec.scan_stale' : 'sec.scan_ok')}</span>
+      <span><a href="#/services/${s.service_id}">${esc(s.service)}</a> <span class="why">${esc(t('sec.scan_line', {
+        server: s.server, ago: ago(s.at), n: s.hosts, nets: s.networks || '' }))}${s.ports_scanned ? '' : ' · ' + esc(t('sec.no_portscan'))}</span></span></li>`).join('');
+
+  const todoRows = todo.map(d => {
+    let body = '', actions = '';
+    const ident = `<span class="why">${esc([d.ip, d.mac, d.vendor, d.hostname].filter(Boolean).join(' · '))}</span>`
+      + (isPrivateMac(d.mac) ? `<span class="why">${t('sec.private_mac_hint')}</span>` : '');
+    if (d.state === 'new') {
+      body = ident + portList(d);
+      actions = `<input type="text" class="dev-label" data-id="${d.id}" placeholder="${esc(t('sec.name'))}" value="${esc(d.label || d.hostname || '')}" aria-label="${esc(t('sec.name'))}">
+        <input type="text" class="dev-cat" data-id="${d.id}" list="dl-fam" placeholder="${esc(d.family_auto ? t('sec.family_auto', { family: d.family }) : t('sec.family'))}" aria-label="${esc(t('sec.family'))}">
+        <label class="check"><input type="checkbox" class="dev-imp" data-id="${d.id}"> ${t('sec.important')}</label>
+        <button class="btn small primary" data-act="approve" data-id="${d.id}">${t('sec.allow')}</button>
+        <button class="btn small danger" data-act="reject" data-id="${d.id}">${t('sec.reject')}</button>`;
+    } else if (d.state === 'rejected') {
+      body = ident + `<span class="why">${esc(t('sec.rejected_back', { ago: ago(d.last_seen) }))}</span>`;
+      actions = `<button class="btn small" data-act="approve" data-id="${d.id}">${t('sec.allow_now')}</button>`;
+    } else if (d.state === 'ports') {
+      body = `<span class="why">${esc(t('sec.ports_changed', { n: d.added.length, m: d.removed.length }))}</span>${portList(d)}`;
+      actions = `<button class="btn small primary" data-act="accept" data-id="${d.id}">${t('sec.accept_ports')}</button>`;
+    } else {
+      body = `<span class="why">${esc(t('sec.absent_since', { ago: ago(d.last_seen), ip: d.ip || '' }))}</span>`;
+      actions = `<button class="btn small" data-act="unwatch" data-id="${d.id}">${t('sec.unwatch')}</button>`;
+    }
+    return `<li class="todo"><span class="badge lv-${SEC_LEVEL[d.state]}">${t('sec.state_' + d.state)}</span>
+      <span class="todo-main"><button type="button" class="dev-name" data-dev="${d.id}"><strong>${esc(devName(d))}</strong></button>${body}<span class="todo-actions">${actions}</span></span></li>`;
+  }).join('');
+
+  const rows = shown.map(d => `<div class="row${secSel === d.id ? ' open' : ''}">
+      <span class="badge lv-${SEC_LEVEL[d.state]}">${t('sec.state_' + d.state)}</span>
+      <button type="button" class="dev-name" data-dev="${d.id}">
+        <strong>${esc(devName(d))}${d.important ? ` <span class="star" title="${esc(t('sec.important'))}">★</span>` : ''}</strong>
+        <small>${esc(d.mac || t('sec.no_mac'))}${isPrivateMac(d.mac) ? ' · ' + t('sec.private_mac') : ''}${d.family ? ' · ' + esc(d.family) : ''}</small>${d.out_of_range ? `<small class="oor">${t('sec.out_of_range_short')}</small>` : ''}</button>
+      <span><span class="mono">${esc(d.ip || '—')}</span>${d.static ? ` <span class="chip" title="${esc(t('sec.static_hint'))}">${t('sec.static')}</span>` : ''}</span>
+      <span>${portList(d)}</span>
+      <span class="muted" title="${esc(d.seen ? fullDate(d.last_seen) : '')}">${!d.seen ? t('sec.never_seen') : d.present ? esc(ago(d.last_seen)) : esc(t('sec.missing', { ago: ago(d.last_seen) }))}</span>
+    </div>`).join('');
+
+  const events = r.events.map(e => `<div class="row"><span class="muted">${esc(day(e.at))} ${hm(e.at)}</span>
+      <span><span class="badge lv-${{ new: 'warn', ports: 'err', absent: 'err', rejected: 'err', back: 'ok' }[e.kind] || 'idle'}">${t('sec.ev_' + e.kind)}</span></span>
+      <span>${esc(e.label || e.hostname || e.mac || e.ip || t('sec.forgotten'))}</span><span class="muted mono">${esc(e.detail || '')}</span></div>`).join('');
+
+  $app.innerHTML = `<section class="verdict">
+      <h1>${issues === 0 ? t('sec.all_good') : esc(tn('sec.issues', issues))}</h1>
+      <p class="sub">${esc(tn('sec.devices', r.devices.length))}${last ? ', ' + esc(t('sec.last_scan', { ago: ago(last.at) })) : ''}.</p>
+      ${scanLines ? `<ul class="attention">${scanLines}</ul>` : ''}</section>
+    <div id="sec-msg"></div>
+    ${todo.length ? `<h2 class="section">${t('sec.todo')}</h2>
+      ${c.new > 1 ? `<p class="muted">${t('sec.first_run')} <button class="btn small" data-act="approve-all">${esc(t('sec.approve_all', { n: c.new }))}</button></p>` : ''}
+      <ul class="todos">${todoRows}</ul>` : ''}
+    <h2 class="section">${t('sec.map')}</h2>
+    <p class="muted">${t('sec.map_intro')}</p>
+    <div id="netmap-wrap">${secMap(r)}</div>
+    <h2 class="section">${t('sec.families')}</h2>
+    <p class="muted">${t('sec.families_intro')}</p>
+    <div id="fam-msg"></div>
+    ${secFamilyTable(r)}
+    <h2 class="section">${t('sec.allowed_list')}</h2>
+    <p class="muted">${t('sec.allowed_intro')}</p>
+    ${secAllowForm()}
+    <input type="text" role="searchbox" id="sec-q" class="sec-filter" placeholder="${esc(t('sec.filter'))}" value="${esc(secFilter)}" aria-label="${esc(t('sec.filter'))}">
+    ${rows ? `<div class="rows devices">${rows}</div>` : `<p class="empty-note">${t('sec.no_match')}</p>`}
+    <h2 class="section">${t('sec.events')}</h2>
+    ${events ? `<div class="rows netevents">${events}</div>` : `<p class="empty-note">${t('sec.no_events')}</p>`}
+    ${famList}`;
+}
+
+function secFamilyTable(r) {
+  const fams = r.families || [];
+  const row = (f, i) => `<div class="row fam-row" data-fam="${f ? f.id : 'new'}">
+      <span class="moves">${f ? `<button class="btn small" type="button" data-act="fam-up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="${esc(t('order.up'))}">↑</button>
+        <button class="btn small" type="button" data-act="fam-down" data-i="${i}" ${i === fams.length - 1 ? 'disabled' : ''} aria-label="${esc(t('order.down'))}">↓</button>` : ''}</span>
+      <input type="color" class="fam-color" value="${esc(f?.color || SEC_PALETTE[(f ? i : fams.length) % SEC_PALETTE.length])}" data-auto="${f && !f.color ? 1 : 0}" aria-label="${esc(t('sec.fam_color'))}">
+      <input type="text" class="fam-name" maxlength="60" value="${esc(f?.name || '')}" placeholder="${esc(t('sec.fam_name_ph'))}" aria-label="${esc(t('sec.fam_name'))}" list="dl-fam">
+      <input type="text" class="fam-ranges" value="${esc(f?.ranges || '')}" placeholder="192.168.1.2-9, 192.168.1.64/28" spellcheck="false" aria-label="${esc(t('sec.fam_ranges'))}">
+      <span class="muted">${f ? esc(tn('sec.fam_count', f.devices)) : ''}</span>
+      <span class="fam-actions"><button class="btn small ${f ? '' : 'primary'}" type="button" data-act="fam-save">${f ? t('common.save') : t('sec.fam_add')}</button>
+        ${f ? `<button class="btn small danger" type="button" data-act="fam-delete">${t('sec.fam_delete')}</button>` : ''}</span>
+    </div>`;
+  return `<div class="rows families">${fams.map(row).join('')}${row(null, fams.length)}</div>
+    <p class="muted fam-help">${t('sec.fam_ranges_help')}</p>`;
+}
+
+function secAllowForm() {
+  return `<form class="allow-form" id="f-allow">
+      <div class="field"><label for="a-mac">MAC</label><input type="text" id="a-mac" required placeholder="74:56:3c:54:77:4e" spellcheck="false" autocomplete="off"></div>
+      <div class="field"><label for="a-label">${t('sec.name')}</label><input type="text" id="a-label" maxlength="100"></div>
+      <div class="field"><label for="a-cat">${t('sec.family')}</label><input type="text" id="a-cat" maxlength="60" list="dl-fam"></div>
+      <label class="check"><input type="checkbox" id="a-imp"> ${t('sec.important')}</label>
+      <button class="btn primary" type="submit">${t('sec.add_allowed')}</button>
+    </form>
+    <details class="import"><summary>${t('sec.import')}</summary>
+      <p class="muted">${t('sec.import_help')}</p>
+      <textarea id="imp-text" rows="6" spellcheck="false" placeholder="74:56:3c:54:77:4e;Serveur Debian;Serveurs;oui&#10;3c:22:fb:00:00:30;MacBook Séverine;Famille"></textarea>
+      <div class="actions" style="margin-top:.5rem"><button class="btn primary" type="button" data-act="import">${t('sec.import_go')}</button>
+        <button class="btn" type="button" data-act="export">${t('sec.export')}</button></div>
+    </details>`;
+}
+
+function secSelect(id, scroll) {
+  secSel = secSel === id && !scroll ? null : id;
+  const wrap = document.getElementById('netmap-wrap');
+  if (wrap) {
+    wrap.innerHTML = secMap(secData);
+    if (scroll) document.getElementById('devpanel')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    else if (window.matchMedia('(max-width: 900px)').matches && secSel) document.getElementById('devpanel')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  document.querySelectorAll('.rows.devices > .row').forEach(r => r.classList.toggle('open', +r.querySelector('[data-dev]')?.dataset.dev === secSel));
+}
+
+$app.addEventListener('input', e => {
+  if (!secData || !document.getElementById('netmap-wrap')) return;
+  if (e.target.id === 'map-q') {
+    secMapQ = e.target.value; const pos = e.target.selectionStart;
+    document.getElementById('netmap-wrap').innerHTML = secMap(secData);
+    const n = document.getElementById('map-q'); n.focus(); n.setSelectionRange(pos, pos);
+  } else if (e.target.id === 'map-off') {
+    secShowOff = e.target.checked; document.getElementById('netmap-wrap').innerHTML = secMap(secData);
+  } else if (e.target.id === 'sec-q') {
+    secFilter = e.target.value; const pos = e.target.selectionStart;
+    renderSecurity(); const n = document.getElementById('sec-q'); n.focus(); n.setSelectionRange(pos, pos);
+  }
+});
+
+$app.addEventListener('submit', async e => {
+  if (e.target.id !== 'f-allow') return;
+  e.preventDefault();
+  const box = document.getElementById('sec-msg') || $app;
+  try {
+    const r = await api('admin/devices', { mac: document.getElementById('a-mac').value, label: document.getElementById('a-label').value,
+      category: document.getElementById('a-cat').value, important: document.getElementById('a-imp').checked });
+    await viewSecurity();
+    document.getElementById('sec-msg').innerHTML = msg('ok', t(r.result === 'added' ? 'sec.added' : 'sec.updated'));
+  } catch (err) { showError(box, err); window.scrollTo(0, 0); }
+});
+$app.addEventListener('change', e => { if (e.target.classList?.contains('fam-color')) e.target.dataset.changed = '1'; });
+
+$app.addEventListener('click', async e => {
+  if (!secData || !(document.getElementById('netmap-wrap') || document.getElementById('f-allow'))) return;
+  const dev = e.target.closest('[data-dev]');
+  if (dev) { secSelect(+dev.dataset.dev, !dev.classList.contains('st')); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act, box = document.getElementById('sec-msg') || $app;
+  let note = null;
+  try {
+    if (act === 'approve') {
+      const label = document.querySelector(`.dev-label[data-id="${id}"]`)?.value;
+      const category = document.querySelector(`.dev-cat[data-id="${id}"]`)?.value;
+      const important = document.querySelector(`.dev-imp[data-id="${id}"]`)?.checked;
+      await api(`admin/devices/${id}`, { approved: true, ...(label !== undefined && { label }), ...(category !== undefined && { category }),
+        ...(important !== undefined && { important }) });
+    } else if (act === 'reject') {
+      if (!confirm(t('sec.confirm_reject'))) return;
+      const label = document.querySelector(`.dev-label[data-id="${id}"]`)?.value;
+      await api(`admin/devices/${id}`, { rejected: true, ...(label && { label }) });
+    } else if (act === 'approve-all') {
+      if (!confirm(t('sec.confirm_all'))) return;
+      await api('admin/devices/approve-all', {});
+    } else if (act === 'accept') {
+      await api(`admin/devices/${id}/accept-ports`, {});
+    } else if (act === 'unwatch') {
+      await api(`admin/devices/${id}`, { important: false });
+    } else if (act === 'forget') {
+      if (!confirm(t('sec.confirm_forget'))) return;
+      await api(`admin/devices/${id}/forget`, {}); secSel = null;
+    } else if (act === 'save') {
+      const dec = document.querySelector('input[name="e-dec"]:checked')?.value;
+      await api(`admin/devices/${id}`, { label: document.getElementById('e-label').value, category: document.getElementById('e-cat').value,
+        notes: document.getElementById('e-notes').value, important: document.getElementById('e-imp').checked,
+        approved: dec === 'approved', rejected: dec === 'rejected' });
+      note = t('sec.saved');
+    } else if (act === 'fam-save' || act === 'fam-delete') {
+      const rowEl = b.closest('.fam-row'), fid = rowEl.dataset.fam;
+      if (act === 'fam-delete') {
+        if (!confirm(t('sec.fam_confirm_delete'))) return;
+        await api(`admin/families/${fid}/delete`, {});
+      } else {
+        const color = rowEl.querySelector('.fam-color');
+        const body = { name: rowEl.querySelector('.fam-name').value, ranges: rowEl.querySelector('.fam-ranges').value,
+          color: color.dataset.auto === '1' && !color.dataset.changed ? '' : color.value };
+        await api(fid === 'new' ? 'admin/families' : `admin/families/${fid}`, body);
+      }
+      await viewSecurity();
+      document.getElementById('fam-msg').innerHTML = msg('ok', t('sec.saved'));
+      document.getElementById('fam-msg').scrollIntoView({ block: 'nearest' });
+      return;
+    } else if (act === 'fam-up' || act === 'fam-down') {
+      const ids = secData.families.map(f => f.id), i = +b.dataset.i, j = i + (act === 'fam-up' ? -1 : 1);
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      await api('admin/families/order', { ids });
+      await viewSecurity();
+      return;
+    } else if (act === 'import') {
+      const r = await api('admin/devices/import', { text: document.getElementById('imp-text').value });
+      note = t('sec.imported', { a: r.added, u: r.updated }) + (r.errors.length ? ' ' + t('sec.import_errors', { lines: r.errors.join(', ') }) : '');
+    } else if (act === 'export') {
+      const lines = ['mac;name;family;important'].concat(secData.devices.filter(d => d.approved && d.mac)
+        .map(d => [d.mac, d.label || d.hostname || '', d.category || '', d.important ? 'yes' : ''].map(v => String(v).replace(/[;\r\n]/g, ' ')).join(';')));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/csv' }));
+      a.download = 'vigie-allowed-devices.csv'; document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    await viewSecurity();
+    if (note) document.getElementById('sec-msg').innerHTML = msg('ok', note);
+  } catch (err) {
+    const famBox = b.closest('.fam-row') && document.getElementById('fam-msg');
+    if (famBox) { showError(famBox, err); famBox.scrollIntoView({ block: 'nearest' }); }
+    else { showError(box, err); window.scrollTo(0, 0); }
+  }
+});
 
 // ═══ Audit log and settings ═════════════════════════════════════════════════
 async function viewAudit() {

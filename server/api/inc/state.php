@@ -323,6 +323,8 @@ function api_homepage(): never
         // For Homepage's "adaptive" colour: negative (red) when there are issues
         'indicator'     => $issues > 0 ? -$issues : count($tasks),
         'last_activity' => $lastActivity ? date('c', $lastActivity) : null,
+        // Security page: unapproved devices, port changes, important devices missing
+        'security'      => function_exists('net_counts') ? array_sum(net_counts()) : 0,
         'items'         => $items,
     ]);
 }

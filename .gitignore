@@ -1,6 +1,6 @@
 # Folders #
 ###########
-ressources/
+source/
 
 # OS generated files #
 ######################
@@ -16,3 +16,4 @@ Thumbs.db
 ###############
 *.psd
 *.drawio
+DEPLOY.md

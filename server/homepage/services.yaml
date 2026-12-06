@@ -6,7 +6,7 @@
         icon: https://vigie.example.com/icon-192.png   # Vigie's logo (or: mdi-shield-check)
         href: https://vigie.example.com
         description: Backups and scheduled tasks
-        siteMonitor: http://212-vigie/api/homepage
+        siteMonitor: http://212-vigie/               # the web page: the API needs the key
         widgets:
           - type: customapi
             url: http://212-vigie/api/homepage

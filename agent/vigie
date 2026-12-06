@@ -16,7 +16,7 @@
 #  POSIX sh: busybox ash (OpenWRT), dash and bash (Debian).
 # ════════════════════════════════════════════════════════════════════════════
 
-VIGIE_AGENT_VERSION=2.11
+VIGIE_AGENT_VERSION=2.12
 set -u
 umask 077
 
@@ -133,6 +133,22 @@ v_gfs() {
     v_keep_latest "$_b/$_m" "$_p" "${KEEP_MONTHLY:-12}"
 }
 
+# Sends structured data produced by a run (for example a network inventory) to
+# Vigie: v_send_data <kind> <json_file>. The file holds the JSON value of "data".
+# Vigie's answer (text lines) is left in $RUN_TMP/data.resp.
+v_send_data() {
+    [ -n "$VIGIE_URL" ] && [ -n "$AGENT_TOKEN" ] || { v_fail "agent not enrolled: data not sent"; return 1; }
+    {
+        printf '{"token":"%s","service_id":%s,"run_id":"%s","kind":"%s","data":' \
+            "$AGENT_TOKEN" "$SVC_ID" "${RUN_ID:-check}" "$1"
+        cat "$2"
+        printf '}'
+    } > "$RUN_TMP/data.json"
+    : > "$RUN_TMP/data.resp"
+    http_post "$VIGIE_URL/api/agent/data" "$RUN_TMP/data.json" "$RUN_TMP/data.resp" 2>"$RUN_TMP/data.err" ||
+        { v_fail "could not send the $1 data to Vigie: $(head -n 1 "$RUN_TMP/data.err")"; return 1; }
+}
+
 # ── Parameters: declared in tasks, validated locally ────────────────────────
 # Task header:  # @param NAME | type | required|optional | Label | default
 
@@ -150,6 +166,7 @@ v_valid() {
         name)    _re='^[A-Za-z0-9._-]{1,64}$' ;;
         names)   _re='^[A-Za-z0-9._-]{1,64}( [A-Za-z0-9._-]{1,64})*$' ;;
         varname) _re='^[A-Z_][A-Z0-9_]{0,63}$' ;;
+        networks) _re='^[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2}( [0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2})*$' ;;
         int|service) _re='^[0-9]{1,9}$' ;;
         bool)    _re='^(yes|no)$' ;;
         *)       return 1 ;;

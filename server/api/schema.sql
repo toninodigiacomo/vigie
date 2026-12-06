@@ -111,3 +111,59 @@ UPDATE services SET task = 'db-dump' WHERE task = 'mariadb-dump';
 
 -- Version 6: last "poll" of each agent (quick check for pending work, every minute)
 ALTER TABLE servers ADD COLUMN IF NOT EXISTS last_poll INT UNSIGNED NULL AFTER last_seen;
+
+-- Version 7: network inventory (net-scan task) and Security page
+CREATE TABLE IF NOT EXISTS net_devices (
+    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    dkey            VARCHAR(40)  NOT NULL,                  -- MAC address, or "ip:<address>" without one
+    mac             VARCHAR(17)  NULL,
+    ip              VARCHAR(15)  NULL,
+    hostname        VARCHAR(100) NULL,
+    vendor          VARCHAR(100) NULL,
+    static_lease    TINYINT(1)   NOT NULL DEFAULT 0,        -- reserved in the router's DHCP
+    label           VARCHAR(100) NULL,                      -- name given by the administrator
+    notes           VARCHAR(500) NULL,
+    approved        TINYINT(1)   NOT NULL DEFAULT 0,
+    important       TINYINT(1)   NOT NULL DEFAULT 0,        -- alert when it goes missing
+    present         TINYINT(1)   NOT NULL DEFAULT 1,
+    first_seen      INT UNSIGNED NOT NULL,
+    last_seen       INT UNSIGNED NOT NULL,
+    ports           LONGTEXT     NULL,                      -- JSON: ports seen at the last port scan
+    ports_at        INT UNSIGNED NULL,
+    ports_baseline  LONGTEXT     NULL,                      -- JSON: approved ports
+    service_id      INT UNSIGNED NULL,                      -- net-scan service that last saw it
+    UNIQUE KEY u_net_devices_dkey (dkey)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS net_events (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    at              INT UNSIGNED NOT NULL,
+    device_id       INT UNSIGNED NULL,
+    kind            VARCHAR(20)  NOT NULL,                  -- new, ports, absent, back
+    detail          VARCHAR(500) NULL,
+    KEY k_net_events_at (at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS net_scans (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    service_id      INT UNSIGNED NOT NULL,
+    at              INT UNSIGNED NOT NULL,
+    networks        VARCHAR(200) NULL,
+    hosts           INT UNSIGNED NOT NULL,
+    ports_scanned   TINYINT(1)   NOT NULL DEFAULT 0,
+    KEY k_net_scans_at (at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Version 8: allowed MAC list (devices entered by hand), refused devices, families for the network map
+ALTER TABLE net_devices ADD COLUMN IF NOT EXISTS category VARCHAR(60) NULL AFTER label;
+ALTER TABLE net_devices ADD COLUMN IF NOT EXISTS rejected TINYINT(1) NOT NULL DEFAULT 0 AFTER approved;
+
+-- Version 9: families of the network map, with their own address ranges
+CREATE TABLE IF NOT EXISTS net_families (
+    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name            VARCHAR(60)  NOT NULL,
+    ranges          VARCHAR(500) NULL,                      -- "192.168.1.2-9, 192.168.1.64/28", empty = manual only
+    color           VARCHAR(7)   NULL,                      -- #rrggbb, empty = automatic
+    position        INT UNSIGNED NOT NULL DEFAULT 0,
+    UNIQUE KEY u_net_families_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

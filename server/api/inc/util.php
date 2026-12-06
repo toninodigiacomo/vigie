@@ -16,13 +16,14 @@ const VIGIE_PARAM_TYPES = [
     'name'    => '~^[A-Za-z0-9._-]{1,64}$~',
     'names'   => '~^[A-Za-z0-9._-]{1,64}( [A-Za-z0-9._-]{1,64})*$~',
     'varname' => '~^[A-Z_][A-Z0-9_]{0,63}$~',
+    'networks' => '~^\d{1,3}(\.\d{1,3}){3}/\d{1,2}( \d{1,3}(\.\d{1,3}){3}/\d{1,2})*$~',
     'int'     => '~^[0-9]{1,9}$~',
     'bool'    => '~^(yes|no)$~',
     'service' => '~^[0-9]{1,9}$~',
 ];
 
 /** Increase whenever schema.sql changes: the API then applies it on its own. */
-const VIGIE_SCHEMA_VERSION = 6;
+const VIGIE_SCHEMA_VERSION = 10;
 
 /**
  * Renamed tasks: new name => former name. Agents that still ship the former
@@ -170,6 +171,15 @@ const VIGIE_MESSAGES = [
     'no_successful_check'     => 'No successful check for this service yet: run a test first',
     'last_check_failed'       => 'The last check failed: fix the parameters and test again',
     'action_unknown'          => 'Unknown action',
+    'device_not_found'        => 'Device not found',
+    'family_not_found'        => 'Family not found',
+    'family_name_required'    => 'Family name required (60 characters at most)',
+    'family_exists'           => 'A family named "{name}" already exists',
+    'ranges_invalid'          => 'Invalid range "{range}": use an address (192.168.1.6), a range (192.168.1.2-9 or 192.168.1.2-192.168.1.9) or a network (192.168.1.64/28)',
+    'ranges_overlap'          => 'The range {range} overlaps the family "{name}"',
+    'color_invalid'           => 'Invalid colour: #rrggbb expected',
+    'mac_invalid'             => 'Invalid MAC address: 12 hexadecimal digits expected, for example 74:56:3c:54:77:4e',
+    'data_kind_invalid'       => 'Unknown data kind',
     'order_invalid'           => 'The order must list every service of the server exactly once',
     // Parameter validation (details of params_rejected)
     'param_unknown'           => 'Unknown parameter for {task}: {name}',

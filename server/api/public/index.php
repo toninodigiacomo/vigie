@@ -8,6 +8,7 @@ require __DIR__ . '/../inc/agent.php';
 require __DIR__ . '/../inc/state.php';
 require __DIR__ . '/../inc/auth.php';
 require __DIR__ . '/../inc/admin.php';
+require __DIR__ . '/../inc/security.php';
 
 // Never print PHP messages into a response: they would corrupt the JSON.
 // Any warning becomes an error, logged and answered with a proper error code.
@@ -26,6 +27,7 @@ $public = [
     'POST /api/agent/report' => 'agent_report',
     'POST /api/agent/job'    => 'agent_job',
     'POST /api/agent/poll'   => 'agent_poll',
+    'POST /api/agent/data'   => 'agent_data',
     'GET /api/homepage'      => 'api_homepage',
 ];
 // Interface routes: administrator session, except for signing in
@@ -39,7 +41,13 @@ $auth = [
 ];
 
 try {
-    vigie_schema_ensure();
+    try {
+        vigie_schema_ensure();
+    } catch (PDOException $e) {
+        // A failed upgrade is shown in the interface (and logged); agents and the
+        // Homepage widget keep working on the existing tables meanwhile.
+        if (!isset($public["$method $path"]) && $path !== '/api/agent/poll') throw $e;
+    }
     if (isset($public["$method $path"])) {
         $public["$method $path"]();
     }
@@ -54,6 +62,9 @@ try {
     vigie_require_admin();
     if ($method === 'GET' && $path === '/api/state') {
         api_state();
+    }
+    if (preg_match('#^/api/admin/(security|devices|families)(/|$)#', $path)) {
+        security_http($method, $path);
     }
     if (str_starts_with($path, '/api/admin/')) {
         admin_http($method, $path);
