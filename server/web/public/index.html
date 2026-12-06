@@ -277,7 +277,6 @@ details.import textarea { width: 100%; max-width: 46rem; font-family: var(--mono
   .netmap { grid-template-columns: 1fr; }
   .devpanel { position: static; }
 }
-.mline h3 .ranges { display: block; font-weight: 400; font-size: .74rem; color: var(--muted); font-family: var(--mono); }
 .rows.families > div.row { grid-template-columns: 4.6rem 2.6rem minmax(9rem, 1fr) minmax(12rem, 1.6fr) 6.5rem auto; gap: .6rem; padding: .55rem .5rem; }
 .rows.families input[type=text] { padding: .35rem .55rem; }
 .rows.families .moves { display: flex; gap: .3rem; }
@@ -290,6 +289,23 @@ details.import textarea { width: 100%; max-width: 46rem; font-family: var(--mono
   .rows.families > div.row { grid-template-columns: 2.6rem 1fr; }
   .rows.families .moves, .rows.families > div.row > :nth-child(n+4) { grid-column: 1 / -1; }
 }
+.mline h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
+.mtoggle { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: .35rem; font-weight: 700; border-radius: 4px; }
+.mtoggle:hover .mname { text-decoration: underline; }
+.mtoggle:focus-visible { outline: 2px solid var(--run); outline-offset: 3px; }
+.mtoggle .chev { display: inline-block; width: .9rem; color: var(--muted); font-size: .8rem; }
+.mtoggle .muted { font-weight: 400; }
+.mactions { display: inline-flex; gap: .25rem; opacity: .35; transition: opacity .15s; }
+.mline:hover .mactions, .mactions:focus-within { opacity: 1; }
+@media (hover: none) { .mactions { opacity: 1; } }
+.mactions .btn { padding: .05rem .45rem; font-size: .8rem; min-width: 1.8rem; }
+.mline .ranges { display: block; margin: -.2rem 0 .35rem 1.25rem; font-size: .74rem; color: var(--muted); font-family: var(--mono); }
+.mline.folded { padding-bottom: 0; margin-bottom: .9rem; }
+.mrisk { display: inline-block; min-width: 1.1rem; padding: 0 .3rem; border-radius: 1rem; font-size: .72rem; font-weight: 700; text-align: center; color: #fff; }
+.mrisk.high { background: var(--err); } .mrisk.watch { background: var(--warn); }
+.mrename { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.mrename input { width: 16rem; max-width: 100%; padding: .3rem .5rem; font-size: .92rem; }
+.foldall { display: inline-flex; gap: .4rem; }
 /* Language selector */
 .lang { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .85rem; }
 .lang select { width: auto; padding: .25rem 1.6rem .25rem .5rem; font-size: .85rem; border-radius: 6px; }
@@ -326,6 +342,13 @@ const I18N = {
   en: {
     'lang.name': 'English', 'lang.label': 'Language', 'locale': 'en-GB',
     "nav.security": "Security",
+    "sec.fold_all": "Fold all",
+    "sec.unfold_all": "Unfold all",
+    "sec.rename": "Rename",
+    "sec.line_up": "Move {name} up",
+    "sec.line_down": "Move {name} down",
+    "sec.line_rename": "Rename {name}",
+    "sec.fam_confirm_delete": "Delete this family? Devices placed in it by hand go back to the family of their address ranges, or to “No family”.",
     "sec.families": "Families and ranges",
     "sec.families_intro": "Each device goes to the family whose address ranges contain its IP. A family chosen by hand on a device takes precedence. The order of the families is the order of the lines on the map.",
     "sec.fam_name": "Family name",
@@ -336,7 +359,6 @@ const I18N = {
     "sec.fam_count_other": "{n} devices",
     "sec.fam_add": "Add the family",
     "sec.fam_delete": "Delete",
-    "sec.fam_confirm_delete": "Delete this family? Its devices keep their name and settings; those placed in it by hand keep the family name, without ranges.",
     "sec.fam_ranges_help": "Ranges: an address (192.168.1.6), a range (192.168.1.2-9 or 192.168.1.2-192.168.1.9) or a network (192.168.1.64/28), separated by commas. Ranges of two families may not overlap. Leave empty for a family you assign by hand only.",
     "sec.family_auto": "{family} (from its IP)",
     "sec.family_help": "Empty: family given by the address ranges.",
@@ -608,6 +630,13 @@ const I18N = {
   fr: {
     'lang.name': 'Français', 'lang.label': 'Langue', 'locale': 'fr-CH',
     "nav.security": "Sécurité",
+    "sec.fold_all": "Tout réduire",
+    "sec.unfold_all": "Tout ouvrir",
+    "sec.rename": "Renommer",
+    "sec.line_up": "Monter {name}",
+    "sec.line_down": "Descendre {name}",
+    "sec.line_rename": "Renommer {name}",
+    "sec.fam_confirm_delete": "Supprimer cette famille ? Les appareils qui y avaient été placés à la main reviennent à la famille de leurs plages d'adresses, ou à « Sans famille ».",
     "sec.families": "Familles et plages",
     "sec.families_intro": "Chaque appareil va dans la famille dont les plages contiennent son IP. Une famille choisie à la main sur un appareil reste prioritaire. L'ordre des familles est celui des lignes du plan.",
     "sec.fam_name": "Nom de la famille",
@@ -618,7 +647,6 @@ const I18N = {
     "sec.fam_count_other": "{n} appareils",
     "sec.fam_add": "Ajouter la famille",
     "sec.fam_delete": "Supprimer",
-    "sec.fam_confirm_delete": "Supprimer cette famille ? Ses appareils gardent leur nom et leurs réglages ; ceux qui y avaient été placés à la main gardent le nom de la famille, sans plages.",
     "sec.fam_ranges_help": "Plages : une adresse (192.168.1.6), un intervalle (192.168.1.2-9 ou 192.168.1.2-192.168.1.9) ou un réseau (192.168.1.64/28), séparés par des virgules. Les plages de deux familles ne peuvent pas se chevaucher. Laisse vide pour une famille que tu attribues seulement à la main.",
     "sec.family_auto": "{family} (d'après l'IP)",
     "sec.family_help": "Vide : famille donnée par les plages d'adresses.",
@@ -1919,7 +1947,11 @@ const portList = d => {
 const SEC_PALETTE = ['#2D6CC0', '#1F8A7E', '#B5306E', '#3E8E41', '#7550D8', '#8A6A4F', '#0E7FA6', '#5A63C4'];
 const famSuggestions = () => t('sec.fam_defaults').split('|');
 
-let secData = null, secSel = null, secFilter = '', secMapQ = '', secShowOff = true;
+let secLineKeys = [];
+let secData = null, secSel = null, secFilter = '', secMapQ = '', secShowOff = true, secRename = null;
+// Folded lines of the map: a per-browser convenience
+const secFolded = new Set((() => { try { return JSON.parse(localStorage.getItem('vigie.sec.folded') || '[]'); } catch (e) { return []; } })());
+const secSaveFolded = () => { try { localStorage.setItem('vigie.sec.folded', JSON.stringify([...secFolded])); } catch (e) { /* storage unavailable */ } };
 
 async function viewSecurity() {
   const token = viewToken;
@@ -1950,12 +1982,15 @@ function secFamilies(devices) {
     return i < 0 ? 1e5 : i;
   };
   const list = [...fams.values()].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  // Colours chosen for a family are kept; the others take the palette colours not used yet
+  const taken = new Set(defined.map(x => (x.color || '').toUpperCase()).filter(Boolean));
+  const free = SEC_PALETTE.filter(c => !taken.has(c.toUpperCase()));
   let i = 0;
   for (const f of list) {
     if (f.key[0] === '~') continue;
     const def = defined.find(x => x.name.toLowerCase() === f.name.toLowerCase());
-    f.ranges = def?.ranges || '';
-    f.color = def?.color || SEC_PALETTE[i % SEC_PALETTE.length]; i++;
+    f.ranges = def?.ranges || ''; f.def = def || null;
+    f.color = def?.color || (free.length ? free[i++ % free.length] : SEC_PALETTE[i++ % SEC_PALETTE.length]);
   }
   return list;
 }
@@ -2004,17 +2039,36 @@ function secMap(r) {
   const devs = r.devices.filter(d => (secShowOff || (d.present && d.seen)) && match(d));
   const fams = secFamilies(devs);
   const nets = [...new Set(r.scans.map(s => s.networks).filter(Boolean))].join(', ') || 'LAN';
-  const lines = fams.map(f => `<section class="mline" style="--c:${f.color}">
-      <h3>${esc(f.name)} <span class="muted">${f.devs.length}</span>${f.ranges ? `<small class="ranges">${esc(f.ranges)}</small>` : ''}</h3>
-      <ol>${f.devs.map(d => {
+  const named = fams.filter(f => f.def);
+  const lines = fams.map(f => {
+    const folded = secFolded.has(f.key) && !q;
+    const high = f.devs.filter(d => SEC_RISK[d.state] === 'high').length, watch = f.devs.filter(d => SEC_RISK[d.state] === 'watch').length;
+    const pos = named.indexOf(f);
+    const head = secRename === f.def?.id
+      ? `<form class="mrename" data-fid="${f.def.id}"><input type="text" maxlength="60" value="${esc(f.name)}" aria-label="${esc(t('sec.fam_name'))}" required>
+          <button class="btn small primary" type="submit">${t('common.save')}</button><button class="btn small" type="button" data-act="line-cancel">${t('common.cancel')}</button></form>`
+      : `<button type="button" class="mtoggle" data-fold="${esc(f.key)}" aria-expanded="${!folded}">
+          <span class="chev" aria-hidden="true">${folded ? '▸' : '▾'}</span><span class="mname">${esc(f.name)}</span> <span class="muted">${f.devs.length}</span>
+          ${folded && high ? `<span class="mrisk high" title="${esc(t('sec.lg_high'))}">${high}</span>` : ''}${folded && watch ? `<span class="mrisk watch" title="${esc(t('sec.lg_watch'))}">${watch}</span>` : ''}</button>
+        ${f.def ? `<span class="mactions">
+          <button class="btn small" type="button" data-act="line-move" data-dir="-1" data-fid="${f.def.id}" ${pos === 0 ? 'disabled' : ''} aria-label="${esc(t('sec.line_up', { name: f.name }))}">↑</button>
+          <button class="btn small" type="button" data-act="line-move" data-dir="1" data-fid="${f.def.id}" ${pos === named.length - 1 ? 'disabled' : ''} aria-label="${esc(t('sec.line_down', { name: f.name }))}">↓</button>
+          <button class="btn small" type="button" data-act="line-rename" data-fid="${f.def.id}" aria-label="${esc(t('sec.line_rename', { name: f.name }))}" title="${esc(t('sec.rename'))}">✎</button></span>` : ''}`;
+    return `<section class="mline${folded ? ' folded' : ''}" style="--c:${f.color}">
+      <h3>${head}</h3>${f.ranges && !folded ? `<small class="ranges">${esc(f.ranges)}</small>` : ''}
+      ${folded ? '' : `<ol>${f.devs.map(d => {
         const off = !d.present || !d.seen;
         const cls = ['st', SEC_RISK[d.state] ? 'risk-' + SEC_RISK[d.state] : '', off ? 'off' : '', secSel === d.id ? 'sel' : ''].join(' ');
         return `<li><button type="button" class="${cls}" data-dev="${d.id}" aria-pressed="${secSel === d.id}">
           <b>${esc(devName(d))}</b><small>${esc(shortIp(d.ip))}</small></button></li>`;
-      }).join('')}</ol></section>`).join('');
+      }).join('')}</ol>`}</section>`;
+  }).join('');
+  secLineKeys = fams.map(f => f.key);
   return `<div class="maptools">
       <input type="text" role="searchbox" id="map-q" placeholder="${esc(t('sec.map_search'))}" value="${esc(secMapQ)}" aria-label="${esc(t('sec.map_search'))}">
       <label class="check"><input type="checkbox" id="map-off" ${secShowOff ? 'checked' : ''}> ${t('sec.show_offline')}</label>
+      <span class="foldall"><button class="btn small" type="button" data-act="fold-all">${t('sec.fold_all')}</button>
+        <button class="btn small" type="button" data-act="unfold-all">${t('sec.unfold_all')}</button></span>
       <span class="legend"><i class="lg high"></i>${t('sec.lg_high')} <i class="lg watch"></i>${t('sec.lg_watch')} <i class="lg off"></i>${t('sec.lg_off')}</span>
     </div>
     <div class="netmap">
@@ -2111,12 +2165,20 @@ function renderSecurity() {
     ${famList}`;
 }
 
+/** Colour of a family on the map (automatic when none was chosen); for a new family, the next free colour. */
+function secAutoColor(name) {
+  const line = name && secFamilies(secData.devices).find(f => f.name.toLowerCase() === name.toLowerCase());
+  if (line) return line.color;
+  const taken = new Set(secFamilies(secData.devices).map(f => String(f.color).toUpperCase()));
+  return SEC_PALETTE.find(c => !taken.has(c.toUpperCase())) || SEC_PALETTE[0];
+}
+
 function secFamilyTable(r) {
   const fams = r.families || [];
   const row = (f, i) => `<div class="row fam-row" data-fam="${f ? f.id : 'new'}">
       <span class="moves">${f ? `<button class="btn small" type="button" data-act="fam-up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="${esc(t('order.up'))}">↑</button>
         <button class="btn small" type="button" data-act="fam-down" data-i="${i}" ${i === fams.length - 1 ? 'disabled' : ''} aria-label="${esc(t('order.down'))}">↓</button>` : ''}</span>
-      <input type="color" class="fam-color" value="${esc(f?.color || SEC_PALETTE[(f ? i : fams.length) % SEC_PALETTE.length])}" data-auto="${f && !f.color ? 1 : 0}" aria-label="${esc(t('sec.fam_color'))}">
+      <input type="color" class="fam-color" value="${esc(f?.color || secAutoColor(f ? f.name : null))}" data-auto="${f && !f.color ? 1 : 0}" aria-label="${esc(t('sec.fam_color'))}">
       <input type="text" class="fam-name" maxlength="60" value="${esc(f?.name || '')}" placeholder="${esc(t('sec.fam_name_ph'))}" aria-label="${esc(t('sec.fam_name'))}" list="dl-fam">
       <input type="text" class="fam-ranges" value="${esc(f?.ranges || '')}" placeholder="192.168.1.2-9, 192.168.1.64/28" spellcheck="false" aria-label="${esc(t('sec.fam_ranges'))}">
       <span class="muted">${f ? esc(tn('sec.fam_count', f.devices)) : ''}</span>
@@ -2180,11 +2242,42 @@ $app.addEventListener('submit', async e => {
   } catch (err) { showError(box, err); window.scrollTo(0, 0); }
 });
 $app.addEventListener('change', e => { if (e.target.classList?.contains('fam-color')) e.target.dataset.changed = '1'; });
+// Renaming a line in place, from the map
+$app.addEventListener('submit', async e => {
+  if (!e.target.classList.contains('mrename')) return;
+  e.preventDefault();
+  const fid = +e.target.dataset.fid, f = secData.families.find(x => x.id === fid);
+  try {
+    await api(`admin/families/${fid}`, { name: e.target.querySelector('input').value, ranges: f.ranges || '', color: f.color || '' });
+    secRename = null;
+    await viewSecurity();
+  } catch (err) { showError(document.getElementById('sec-msg'), err); window.scrollTo(0, 0); }
+});
+$app.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && e.target.closest?.('.mrename')) { secRename = null; document.getElementById('netmap-wrap').innerHTML = secMap(secData); }
+});
 
 $app.addEventListener('click', async e => {
   if (!secData || !(document.getElementById('netmap-wrap') || document.getElementById('f-allow'))) return;
   const dev = e.target.closest('[data-dev]');
   if (dev) { secSelect(+dev.dataset.dev, !dev.classList.contains('st')); return; }
+  const redraw = () => { document.getElementById('netmap-wrap').innerHTML = secMap(secData); };
+  const fold = e.target.closest('[data-fold]');
+  if (fold) {
+    const k = fold.dataset.fold; secFolded.has(k) ? secFolded.delete(k) : secFolded.add(k); secSaveFolded(); redraw();
+    document.querySelector(`[data-fold="${CSS.escape(k)}"]`)?.focus(); return;
+  }
+  const la = e.target.closest('[data-act^="fold-"], [data-act^="unfold-"], [data-act="line-rename"], [data-act="line-cancel"]');
+  if (la) {
+    const act = la.dataset.act;
+    if (act === 'fold-all') { secLineKeys.forEach(k => secFolded.add(k)); secSaveFolded(); }
+    if (act === 'unfold-all') { secFolded.clear(); secSaveFolded(); }
+    if (act === 'line-rename') secRename = +la.dataset.fid;
+    if (act === 'line-cancel') secRename = null;
+    redraw();
+    if (act === 'line-rename') { const i = document.querySelector('.mrename input'); i.focus(); i.select(); }
+    return;
+  }
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const id = b.dataset.id, act = b.dataset.act, box = document.getElementById('sec-msg') || $app;
@@ -2230,6 +2323,17 @@ $app.addEventListener('click', async e => {
       await viewSecurity();
       document.getElementById('fam-msg').innerHTML = msg('ok', t('sec.saved'));
       document.getElementById('fam-msg').scrollIntoView({ block: 'nearest' });
+      return;
+    } else if (act === 'line-move') {
+      // Reorder among the lines shown on the map; the others keep their relative place after them
+      const shown = secFamilies(secData.devices).filter(f => f.def).map(f => f.def.id);
+      const i = shown.indexOf(+b.dataset.fid), j = i + +b.dataset.dir;
+      if (i < 0 || j < 0 || j >= shown.length) return;
+      [shown[i], shown[j]] = [shown[j], shown[i]];
+      const ids = shown.concat(secData.families.map(f => f.id).filter(id => !shown.includes(id)));
+      await api('admin/families/order', { ids });
+      await viewSecurity();
+      document.querySelector(`[data-act="line-move"][data-fid="${b.dataset.fid}"][data-dir="${b.dataset.dir}"]:not([disabled])`)?.focus();
       return;
     } else if (act === 'fam-up' || act === 'fam-down') {
       const ids = secData.families.map(f => f.id), i = +b.dataset.i, j = i + (act === 'fam-up' ? -1 : 1);

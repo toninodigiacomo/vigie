@@ -238,18 +238,38 @@ function security_family_delete(int $id, string $actor): void
     $name = $st->fetchColumn();
     if ($name === false) throw new VigieError('family_not_found', [], 404);
     vigie_db()->prepare('DELETE FROM net_families WHERE id = ?')->execute([$id]);
+    // Devices placed in it by hand fall back to the family of their address ranges
+    vigie_db()->prepare('UPDATE net_devices SET category = NULL WHERE category = ?')->execute([$name]);
     vigie_audit($actor, 'family.delete', (string) $name);
 }
 
 function security_family_order(array $ids, string $actor): void
 {
+    $ids = array_values(array_map('intval', $ids));
+    $rest = array_diff(array_map('intval', vigie_db()->query('SELECT id FROM net_families ORDER BY position, id')->fetchAll(PDO::FETCH_COLUMN)), $ids);
     $up = vigie_db()->prepare('UPDATE net_families SET position = ? WHERE id = ?');
-    foreach (array_values(array_map('intval', $ids)) as $i => $id) $up->execute([$i + 1, $id]);
+    foreach (array_merge($ids, array_values($rest)) as $i => $id) $up->execute([$i + 1, $id]);
     vigie_audit($actor, 'family.order', implode(', ', $ids));
+}
+
+/**
+ * Every family used on a device gets a family of its own (without ranges), so that
+ * it can be reordered, renamed and coloured like the others.
+ */
+function net_families_sync(): void
+{
+    vigie_db()->exec(<<<'SQL'
+        INSERT IGNORE INTO net_families (name, position)
+        SELECT d.category, 1000000 FROM net_devices d
+        WHERE d.category IS NOT NULL AND d.category <> ''
+          AND NOT EXISTS (SELECT 1 FROM net_families f WHERE f.name = d.category)
+        GROUP BY d.category
+        SQL);
 }
 
 function security_report(): array
 {
+    net_families_sync();
     $db = vigie_db();
     $now = time();
 
