@@ -53,6 +53,15 @@ nav.main a[aria-current="page"] { color: var(--ink); background: var(--surface);
 .btn.danger { color: var(--err); }
 .btn.small { padding: .25rem .6rem; font-size: .85rem; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
+/* In-page dialogs (askConfirm / askText): the browser can silently block its own confirm() and prompt() */
+dialog.ask { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 1.2rem 1.3rem 1rem;
+  width: min(30rem, calc(100vw - 2rem)); box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+dialog.ask::backdrop { background: rgba(0, 0, 0, .4); }
+dialog.ask p { margin: 0 0 1rem; line-height: 1.45; white-space: pre-line; }
+dialog.ask input { width: 100%; box-sizing: border-box; margin: 0 0 1rem; }
+dialog.ask .actions { justify-content: flex-end; margin: 0; }
+dialog.ask .actions [value=cancel] { order: -1; }
+dialog.ask .btn.primary.danger { background: var(--err); border-color: var(--err); color: #fff; }
 .actions { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-top: 1.25rem; }
 form.stack, .stack { display: grid; gap: 1rem; max-width: 36rem; }
 .field { display: grid; gap: .3rem; }
@@ -618,7 +627,7 @@ const I18N = {
     "param.help.net-scan.EXCLUDE": "For a fragile device that does not like being scanned (printer, old IoT device). It stays in the inventory; only its ports are not scanned.",
     'nav.dashboard': 'Dashboard', 'nav.servers': 'Servers', 'nav.audit': 'Audit log', 'nav.settings': 'Settings',
     'nav.main': 'Main navigation',
-    'common.loading': 'Loading…', 'common.save': 'Save', 'common.cancel': 'Cancel', 'common.finish': 'Finish',
+    'common.loading': 'Loading…', 'common.save': 'Save', 'common.cancel': 'Cancel', 'common.ok': 'OK', 'common.finish': 'Finish',
     'common.copy': 'Copy', 'common.copied': 'Copied', 'common.retry': 'Try again', 'common.optional': '(optional)',
     'common.none': 'none', 'common.never': 'never', 'common.refreshed': 'Updated at {time}',
     'time.just_now': 'just now', 'time.min_ago': '{n} min ago', 'time.ago': '{d} ago', 'time.today_at': 'today at {t}',
@@ -1037,7 +1046,7 @@ const I18N = {
     "err.data_kind_invalid": "Type de données inconnu",
     'nav.dashboard': 'Tableau de bord', 'nav.servers': 'Serveurs', 'nav.audit': 'Journal', 'nav.settings': 'Paramètres',
     'nav.main': 'Navigation principale',
-    'common.loading': 'Chargement…', 'common.save': 'Enregistrer', 'common.cancel': 'Annuler', 'common.finish': 'Fin',
+    'common.loading': 'Chargement…', 'common.save': 'Enregistrer', 'common.cancel': 'Annuler', 'common.ok': 'OK', 'common.finish': 'Fin',
     'common.copy': 'Copier', 'common.copied': 'Copié', 'common.retry': 'Réessayer', 'common.optional': '(facultatif)',
     'common.none': 'aucun', 'common.never': 'jamais', 'common.refreshed': 'Actualisé à {time}',
     'time.just_now': "à l'instant", 'time.min_ago': 'il y a {n} min', 'time.ago': 'il y a {d}', 'time.today_at': "aujourd'hui à {t}",
@@ -1360,6 +1369,33 @@ const intervalLabel = m => m < 60 ? `${m} min` : m < 1440 ? `${m / 60} h` : '24 
 const every = m => t('interval.every', { i: intervalLabel(m) });
 
 function msg(kind, text) { return `<p class="msg ${kind}" role="${kind === 'err' ? 'alert' : 'status'}">${esc(text)}</p>`; }
+
+/** In-page replacement for confirm() and prompt(). Browsers let the user block their own dialogs for a page
+ *  ("prevent this page from creating additional dialogs"); confirm() then answers false and prompt() null
+ *  without showing anything, and every action that asks first silently does nothing. */
+function askDialog(text, { input = null, danger = false } = {}) {
+  return new Promise(resolve => {
+    const d = document.createElement('dialog');
+    d.className = 'ask';
+    // OK comes first in the markup so that Enter in the text field submits it; CSS shows Cancel on the left
+    d.innerHTML = `<form method="dialog"><p>${esc(text)}</p>
+      ${input !== null ? `<input type="text" value="${esc(input)}" autocomplete="off" spellcheck="false">` : ''}
+      <div class="actions"><button class="btn primary${danger ? ' danger' : ''}" value="ok">${t('common.ok')}</button>
+        <button class="btn" value="cancel">${t('common.cancel')}</button></div></form>`;
+    document.body.appendChild(d);
+    d.addEventListener('close', () => {
+      const ok = d.returnValue === 'ok', value = d.querySelector('input')?.value ?? '';
+      d.remove();
+      resolve(input === null ? ok : ok ? value : null);
+    }, { once: true });
+    d.showModal();
+    (d.querySelector('input') || d.querySelector('[value=ok]')).focus();
+  });
+}
+/** Resolves true (OK) or false (Cancel, Escape). */
+const askConfirm = (text, opts = {}) => askDialog(text, opts);
+/** Resolves the text typed (OK) or null (Cancel, Escape). */
+const askText = (text, value = '', opts = {}) => askDialog(text, { ...opts, input: value });
 function showError(el, e) {
   if (e instanceof AuthNeeded) return;
   el.innerHTML = msg('err', e.message);
@@ -1885,14 +1921,14 @@ async function viewServer(id) {
     act(() => api(`admin/servers/${id}`, { descr: document.getElementById('e-descr').value, interval: +document.getElementById('e-int').value }), t('server.saved')); });
   document.getElementById('a-fast').onclick = () => act(() => api(`admin/servers/${id}/fast`, { minutes: 15 }), t('server.fast_done', { i: intervalLabel(s.interval) }));
   document.getElementById('a-enroll').onclick = async () => {
-    if (s.enrolled_at && !confirm(t('server.confirm_code'))) return;
+    if (s.enrolled_at && !(await askConfirm(t('server.confirm_code')))) return;
     try { const r = await api(`admin/servers/${id}/enroll`, {}); viewToken++; enrollPanel(id, r); } catch (e) { showError(out, e); }
   };
-  document.getElementById('a-revoke')?.addEventListener('click', () => {
-    if (confirm(t('server.confirm_revoke', { server: s.name }))) act(() => api(`admin/servers/${id}/revoke`, {}), t('server.revoked'));
+  document.getElementById('a-revoke')?.addEventListener('click', async () => {
+    if (await askConfirm(t('server.confirm_revoke', { server: s.name }), { danger: true })) act(() => api(`admin/servers/${id}/revoke`, {}), t('server.revoked'));
   });
   document.getElementById('a-delete').onclick = async () => {
-    if (prompt(t('server.confirm_delete', { server: s.name })) !== s.name) return;
+    if ((await askText(t('server.confirm_delete', { server: s.name }), '', { danger: true })) !== s.name) return;
     try { await api(`admin/servers/${id}/delete`, {}); location.hash = '#/servers'; } catch (e) { showError(out, e); }
   };
 }
@@ -2147,14 +2183,14 @@ async function viewService(id) {
   const jobBox = document.getElementById('v-job');
   const launch = async kind => { const tok = ++viewToken; await runJob(tok, id, kind, jobBox); };
   document.getElementById('v-test').onclick = () => launch('check');
-  document.getElementById('v-run').onclick = () => {
-    if (s.task === 'reboot' && !confirm(t('detail.confirm_reboot', { server: s.server_name }))) return;
+  document.getElementById('v-run').onclick = async () => {
+    if (s.task === 'reboot' && !(await askConfirm(t('detail.confirm_reboot', { server: s.server_name }), { danger: true }))) return;
     launch('run');
   };
   document.getElementById('v-sched').onclick = async () => {
     try { await api(`admin/services/${id}/schedule`, { schedule: currentCron() }); viewService(id); }
     catch (e) {
-      if (confirm(t('detail.force', { msg: e.message }))) {
+      if (await askConfirm(t('detail.force', { msg: e.message }))) {
         try { await api(`admin/services/${id}/schedule`, { schedule: currentCron(), force: true }); viewService(id); } catch (e2) { showError(out, e2); }
       } else showError(out, e);
     }
@@ -2173,7 +2209,7 @@ async function viewService(id) {
     window.scrollTo(0, 0);
   });
   document.getElementById('v-del').onclick = async () => {
-    if (!confirm(t('detail.confirm_delete', { name: s.name }))) return;
+    if (!(await askConfirm(t('detail.confirm_delete', { name: s.name }), { danger: true }))) return;
     try { await api(`admin/services/${id}/delete`, {}); location.hash = `#/servers/${s.server_id}`; } catch (e) { showError(out, e); }
   };
   $app.querySelectorAll('[data-job]').forEach(a => a.onclick = async ev => {
@@ -2638,18 +2674,18 @@ $app.addEventListener('click', async e => {
       await api(`admin/devices/${id}`, { approved: true, ...(label !== undefined && { label }), ...(category !== undefined && { category }),
         ...(important !== undefined && { important }) });
     } else if (act === 'reject') {
-      if (!confirm(t('sec.confirm_reject'))) return;
+      if (!(await askConfirm(t('sec.confirm_reject'), { danger: true }))) return;
       const label = document.querySelector(`.dev-label[data-id="${id}"]`)?.value;
       await api(`admin/devices/${id}`, { rejected: true, ...(label && { label }) });
     } else if (act === 'approve-all') {
-      if (!confirm(t('sec.confirm_all'))) return;
+      if (!(await askConfirm(t('sec.confirm_all')))) return;
       await api('admin/devices/approve-all', {});
     } else if (act === 'accept') {
       await api(`admin/devices/${id}/accept-ports`, {});
     } else if (act === 'unwatch') {
       await api(`admin/devices/${id}`, { important: false });
     } else if (act === 'forget') {
-      if (!confirm(t('sec.confirm_forget'))) return;
+      if (!(await askConfirm(t('sec.confirm_forget'), { danger: true }))) return;
       await api(`admin/devices/${id}/forget`, {}); secSel = null;
     } else if (act === 'save') {
       const dec = document.querySelector('input[name="e-dec"]:checked')?.value;
@@ -2660,7 +2696,7 @@ $app.addEventListener('click', async e => {
     } else if (act === 'fam-save' || act === 'fam-delete') {
       const rowEl = b.closest('.fam-row'), fid = rowEl.dataset.fam;
       if (act === 'fam-delete') {
-        if (!confirm(t('sec.fam_confirm_delete'))) return;
+        if (!(await askConfirm(t('sec.fam_confirm_delete'), { danger: true }))) return;
         await api(`admin/families/${fid}/delete`, {});
       } else {
         const color = rowEl.querySelector('.fam-color');
@@ -2690,7 +2726,7 @@ $app.addEventListener('click', async e => {
       await viewSecurity();
       return;
     } else if (act === 'risk-accept') {
-      const why = prompt(t('risk.accept_prompt'), '');
+      const why = await askText(t('risk.accept_prompt'));
       if (why === null) return;
       await api('admin/risk/accept', { key: b.dataset.key, accepted: true, note: why });
       note = t('risk.accepted_ok');
