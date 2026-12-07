@@ -71,6 +71,8 @@ function net_ingest(array $srv, array $svc, array $data): array
                last_seen = ?, present = 1, service_id = ? WHERE id = ?
         SQL);
     $setPorts = $db->prepare('UPDATE net_devices SET ports = ?, ports_at = ?, ports_baseline = ? WHERE id = ?');
+    $setProbes = $db->prepare('UPDATE net_devices SET versions = ?, exposures = ? WHERE id = ?');
+    $probed = $portsScanned && !empty($data['probed']);
 
     $db->beginTransaction();
     foreach ($devices as $d) {
@@ -115,6 +117,17 @@ function net_ingest(array $srv, array $svc, array $data): array
                 $setPorts->execute([json_encode($ports, JSON_UNESCAPED_SLASHES), $now, $baseline, $id]);
             }
         }
+        if ($probed && $ports !== null) {
+            // Software behind each open port, and services answering without credentials
+            $versions = [];
+            foreach (is_array($d['versions'] ?? null) ? $d['versions'] : [] as $p => $v) {
+                if (preg_match('~^\d{1,5}/(tcp|udp)$~', (string) $p) && is_scalar($v)) $versions[$p] = mb_substr(trim((string) $v), 0, 120);
+            }
+            $exposures = array_values(array_unique(array_filter(array_map('strval', is_array($d['exposures'] ?? null) ? $d['exposures'] : []),
+                fn($e) => (bool) preg_match('~^\d{1,5}/tcp [a-z-]{1,30}$~', $e))));
+            $setProbes->execute([json_encode($versions, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT),
+                json_encode($exposures, JSON_UNESCAPED_SLASHES), $id]);
+        }
         $seen[$key] = true;
     }
 
@@ -145,9 +158,14 @@ function agent_data(): never
     $d = vigie_body();
     $srv = agent_auth($d);
     $svc = agent_service($srv, $d['service_id'] ?? 0);
-    if (($d['kind'] ?? '') !== 'network' || !is_array($d['data'] ?? null)) vigie_error('data_kind_invalid');
-    $r = net_ingest($srv, $svc, $d['data']);
+    $kind = $d['kind'] ?? '';
+    if (!in_array($kind, ['network', 'docker'], true) || !is_array($d['data'] ?? null)) vigie_error('data_kind_invalid');
     vigie_db()->prepare('UPDATE servers SET last_seen = ? WHERE id = ?')->execute([time(), $srv['id']]);
+    if ($kind === 'docker') {
+        $r = docker_ingest($srv, $svc, $d['data']);
+        vigie_text(["containers {$r['containers']}", "published {$r['published']}", "risks {$r['risks']}"]);
+    }
+    $r = net_ingest($srv, $svc, $d['data']);
     vigie_text(["new {$r['new']}", "ports {$r['ports']}", "absent {$r['absent']}", "rejected {$r['rejected']}", "devices {$r['devices']}"]);
 }
 
@@ -319,6 +337,8 @@ function security_report(): array
             'first_seen' => (int) $r['first_seen'], 'last_seen' => (int) $r['last_seen'],
             'ports' => $ports, 'ports_at' => $r['ports_at'] !== null ? (int) $r['ports_at'] : null, 'baseline' => $baseline,
             'added' => $diff['added'], 'removed' => $diff['removed'], 'state' => $state,
+            'versions' => $r['versions'] !== null ? (json_decode($r['versions'], true) ?: null) : null,
+            'exposures' => $r['exposures'] !== null ? json_decode($r['exposures'], true) : null,
         ];
     }
 
@@ -332,7 +352,8 @@ function security_report(): array
     $counts['stale'] = count(array_filter($scans, fn($s) => $s['stale']));
     $families = array_map(fn($f) => ['id' => $f['id'], 'name' => $f['name'], 'ranges' => $f['ranges'], 'color' => $f['color'],
         'devices' => count(array_filter($devices, fn($d) => $d['family'] !== null && mb_strtolower($d['family']) === mb_strtolower($f['name'])))], $families);
-    return ['now' => $now, 'scans' => $scans, 'counts' => $counts, 'families' => $families, 'devices' => $devices, 'events' => $events];
+    return ['now' => $now, 'scans' => $scans, 'counts' => $counts, 'families' => $families, 'devices' => $devices, 'events' => $events,
+            'risk' => risk_report()];
 }
 
 function security_device(int $id): array

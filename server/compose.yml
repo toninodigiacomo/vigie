@@ -57,6 +57,11 @@ services:
       VIGIE_DEFAULT_INTERVAL: ${VIGIE_DEFAULT_INTERVAL:-15}          # minutes between two agent syncs
       VIGIE_FAST_WINDOW: ${VIGIE_FAST_WINDOW:-15}                    # minutes of fast sync after a change
       VIGIE_SESSION_DIR: /var/lib/vigie/sessions                     # kept in a volume: sessions survive a rebuild
+      # Optional: local language model writing the risk summary (Open WebUI or any
+      # OpenAI-compatible server on your network). Empty = no summary button.
+      VIGIE_LLM_URL: ${VIGIE_LLM_URL:-}                              # e.g. http://192.168.1.6:8200
+      VIGIE_LLM_KEY: ${VIGIE_LLM_KEY:-}                              # API key of a dedicated, non-admin account
+      VIGIE_LLM_MODEL: ${VIGIE_LLM_MODEL:-}                          # model id, e.g. gemma4:12b
     volumes:
       - ./api/public:/var/www/html:ro
       - ./api/inc:/var/www/inc:ro

@@ -167,3 +167,51 @@ CREATE TABLE IF NOT EXISTS net_families (
     position        INT UNSIGNED NOT NULL DEFAULT 0,
     UNIQUE KEY u_net_families_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Version 11: risk analysis (Docker inventory, service probes, accepted risks, summaries)
+ALTER TABLE net_devices ADD COLUMN IF NOT EXISTS versions LONGTEXT NULL AFTER ports_baseline;    -- JSON: "22/tcp" → software
+ALTER TABLE net_devices ADD COLUMN IF NOT EXISTS exposures LONGTEXT NULL AFTER versions;         -- JSON: ["6379/tcp redis-noauth"]
+
+CREATE TABLE IF NOT EXISTS docker_hosts (
+    server_id       INT UNSIGNED NOT NULL PRIMARY KEY,
+    service_id      INT UNSIGNED NULL,                      -- docker-inventory service that sent it
+    at              INT UNSIGNED NOT NULL,
+    docker_version  VARCHAR(40)  NULL,
+    host_ips        VARCHAR(500) NULL,                      -- addresses of the server, space separated
+    containers      INT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS docker_containers (
+    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    server_id       INT UNSIGNED NOT NULL,
+    name            VARCHAR(128) NOT NULL,
+    image           VARCHAR(255) NOT NULL,
+    image_created   INT UNSIGNED NULL,
+    state           VARCHAR(20)  NOT NULL,
+    project         VARCHAR(100) NULL,                      -- Docker Compose project
+    privileged      TINYINT(1)   NOT NULL DEFAULT 0,
+    network_mode    VARCHAR(100) NULL,
+    user            VARCHAR(100) NULL,
+    cap_add         VARCHAR(500) NULL,
+    docker_sock     TINYINT(1)   NOT NULL DEFAULT 0,        -- the Docker socket is mounted
+    bindings        LONGTEXT     NULL,                      -- JSON: [{host_ip, host_port, port, proto}]
+    networks        LONGTEXT     NULL,                      -- JSON: network names
+    UNIQUE KEY u_docker_containers (server_id, name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS risk_accepted (
+    fkey            VARCHAR(191) NOT NULL PRIMARY KEY,      -- finding key, e.g. ctr:2:homepage:sock
+    note            VARCHAR(500) NULL,
+    at              INT UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS risk_summaries (
+    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    at              INT UNSIGNED NOT NULL,
+    lang            VARCHAR(5)   NOT NULL,
+    model           VARCHAR(100) NOT NULL,
+    fhash           CHAR(40)     NOT NULL,                  -- findings the summary was written from
+    findings        INT UNSIGNED NOT NULL,
+    ms              INT UNSIGNED NOT NULL,
+    text            TEXT         NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

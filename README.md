@@ -17,6 +17,7 @@ It was built for a home lab (an OpenWRT router running Docker and a Debian serve
 - **Secure by design.** Pull model, per-agent tokens, typed parameters re-validated on the server itself, no free-form commands, secrets that never leave the server, a single administrator with mandatory TOTP, a full audit log.
 - **Portable agent.** POSIX `sh` only: busybox `ash` on OpenWRT, `dash` or `bash` on Debian. No `base64`, `jq` or `curl` required.
 - **Security page**: an allowed list of MAC addresses, a network map drawn as metro lines, and alerts for unknown or refused devices, ports opened or closed since you approved them, and important devices gone missing, from a scan run on your router.
+- **Risk analysis that stays home**: databases published on the whole network, services answering without a password, containers controlling Docker, outdated images… found by fixed rules from a Docker inventory of each server and the network scan, each with its fix; an optional summary written by a language model running on your own network.
 - **Homepage widget** through a small read-only JSON endpoint.
 - **English and French interface**, selectable from a drop-down; the browser's language is used by default, English otherwise. A language is a single dictionary.
 
@@ -94,6 +95,7 @@ Optional variables, with their defaults:
 | `VIGIE_DEFAULT_INTERVAL` | `15` | Default agent sync interval, in minutes |
 | `VIGIE_FAST_WINDOW` | `15` | Minutes of one-minute sync after a change |
 | `VIGIE_DEBUG` | unset | `1` returns error details in API responses |
+| `VIGIE_LLM_URL`, `VIGIE_LLM_KEY`, `VIGIE_LLM_MODEL` | unset | Optional local language model for the risk summary (see *Risk analysis*) |
 
 > **Keep `VIGIE_APP_KEY` safe.** It encrypts the TOTP secret: if it changes, sign-in is impossible until you reset the administrator (see *Lost access*).
 
@@ -154,7 +156,8 @@ On a server's page, **Change the order** lets you move services up and down, or 
 | `dir-cleanup` | Purge of old temporary files and work directories | Age in minutes |
 | `backup-borg` | Borg archive of one or more directories | Optional pause of the applications (see below); `prune` + `compact` |
 | `raid-check` | Software RAID (`mdadm`) status | Degraded = error, rebuilding = warning |
-| `net-scan` | Network inventory: devices and the ports they expose | Feeds the Security page; best run on the router (see below) |
+| `net-scan` | Network inventory: devices, the ports they expose, the software behind them, services left without a password | Feeds the Security page; best run on the router (see below) |
+| `docker-inventory` | Containers of a server: images, published ports and their bind address, risky settings | Feeds the risk analysis of the Security page; read only (see below) |
 | `reboot` | Scheduled reboot of the server | Waits for running services; optional "only if required" (see below) |
 
 ### Consistent Borg archives
@@ -205,6 +208,7 @@ The copy uses whatever the container ships: the `sqlite3` client, PHP with `pdo_
 
 - Discovery uses `nmap -sn` (ARP on the local network). Without `nmap`, the router's ARP table is used and no port scan is possible (`opkg install nmap`, `apt install nmap`).
 - Ports: the `TOP_PORTS` most common TCP ports (1000 by default, `0` for all 65535), with a SYN scan when the agent runs as root. `EXCLUDE` skips the port scan of fragile devices; they stay in the inventory.
+- Probes (`PROBES`, on by default): `nmap -sV --version-light` names the software and version behind each open port, and the services most often left open are tested without credentials, as an intruder on your network would: Redis (`PING`), Memcached (`stats`), MQTT (anonymous `CONNECT`), Elasticsearch and the Docker API (`GET /version`). One read-only request each, nothing is written. Needs `nc` (netcat), present on OpenWRT (BusyBox) and Debian.
 - **Test** only checks the prerequisites and counts the devices answering: no port scan, nothing sent.
 
 ![Security page](docs/screenshots/security.png)
@@ -238,6 +242,47 @@ Allowing a device also approves the ports it exposes at that moment; a device al
 **Network map.** One metro line per family of devices, branched on a vertical LAN trunk; devices not allowed yet and refused devices get lines of their own. Stations are ringed in red (high risk) or orange (to review), dotted when offline; click one for its details and to edit it. A search field and an *offline devices* switch filter the map. Each line can be folded (a folded line still shows how many of its devices are at risk), and *Fold all* / *Unfold all* act on every line; folded lines are remembered by your browser, and a search unfolds the lines it matches. From a line's header you can also move it up or down and rename it in place.
 
 The `net-scan` run itself ends as *warning* while something is left to review, so the dashboard and Homepage show it too; the Homepage API also returns a `security` count. Requires agent 2.12 or later.
+
+### Risk analysis
+
+The top of the Security page lists **what to fix**, from two inventories that never leave your network:
+
+- the network scan above (open ports, software versions, services answering without a password);
+- `docker-inventory`, run on each server with Docker (the router and the Debian server, for example). It reads `docker inspect`: images and their age, published ports with the address they are bound to (`0.0.0.0` = the whole network, `127.0.0.1` = this server only), mounted Docker socket, privileged mode, host network, added capabilities. It changes nothing. Running it daily is enough.
+
+Fixed rules turn these facts into findings: the same data always gives the same findings, and each one says why it matters and what to do.
+
+![Risk analysis](docs/screenshots/risks.png)
+
+| Severity | Findings |
+|---|---|
+| High | Database or internal service of a container published on the whole network (MySQL/MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Elasticsearch, Docker API…); Docker socket mounted in a container; privileged container; Redis, Memcached, Elasticsearch or Docker API answering without credentials; Telnet open; refused device on the network |
+| Medium | Container on the host network; powerful added capabilities (`SYS_ADMIN`, `NET_ADMIN`…); image older than a year; MQTT broker accepting anonymous clients; FTP or remote desktop (VNC, RDP) open |
+| Low | Image older than six months; image without a pinned version (`latest`); database port reachable from the network |
+
+A finding you decide to live with (Home Assistant needs the host network, Homepage reads the Docker socket) can be **accepted**, with a note: it stops counting, stays listed under *accepted risks*, and can be reopened. A new finding is always reported.
+
+**Published containers** lists, server by server, the containers with ports reachable from the network, the address each port is bound to, and whether the network scan actually saw it open (● next to the port). The other containers are folded below.
+
+![Published containers](docs/screenshots/containers.png)
+
+#### Risk summary by a local language model (optional)
+
+A language model running on your network can turn the findings into a short summary with priorities. It only rewrites: it receives the list of findings (severity, target, fact, fix), nothing else, and the severities still come from the rules. The summary is written only when you click *Write the summary*, never at each scan, and its text is shown next to the findings it came from.
+
+Any OpenAI-compatible server works; with [Open WebUI](https://docs.openwebui.com/):
+
+1. Create a dedicated user (for example `vigie`), not an administrator. In *Admin Panel → Users → Groups*, give its group the **API Keys** feature permission and access to the model.
+2. Sign in as that user (in a private window; with two-factor sign-in enforced, set it up once: API keys work without a code) and create a key in *Settings → Account → API keys*.
+3. Add to the `.env` of Vigie's Compose project, then recreate `vigie-api` (`docker compose up -d vigie-api`):
+
+```sh
+VIGIE_LLM_URL=http://192.168.1.6:8200    # LAN address: the data stays on your network
+VIGIE_LLM_KEY=sk-...
+VIGIE_LLM_MODEL=gemma4:12b               # the "id" listed by GET /api/models
+```
+
+Use the server's LAN address rather than a public host name, so the request never goes out through the Internet. A model of about 12B parameters is enough for this rewriting work; on a small GPU, a summary takes from a few seconds to a minute or two (the web tier waits up to 5 minutes).
 
 ### Scheduled reboots
 
@@ -310,7 +355,7 @@ Helpers available to tasks:
 | `v_load_secrets`, `v_secret VAR` | Read the secrets file, get a value by name |
 | `v_gfs base file prefix` | Daily/weekly/monthly retention (see `db-dump.sh`) |
 | `v_fsize`, `v_hsize` | File size, human-readable size |
-| `v_send_data kind file` | Send structured JSON data to Vigie (used by `net-scan`) |
+| `v_send_data kind file` | Send structured JSON data to Vigie (used by `net-scan` and `docker-inventory`) |
 
 The agent picks up new tasks at its next sync. Declared labels are shown in the interface; to translate them, add `task.<name>` and `param.<task>.<NAME>` (or `param.<NAME>`) keys to the interface dictionaries, and `param.help.<task>.<NAME>` for a help text.
 
@@ -334,7 +379,7 @@ The API never returns sentences on their own: errors and states come as codes wi
 
 ## Upgrading
 
-1. **Vigie**: replace `server/api/` and `server/web/`, then `docker compose up -d --build`. The database schema is upgraded automatically on the first request. Reload the interface with Ctrl+Shift+R.
+1. **Vigie**: replace `server/api/` and `server/web/` (and `server/compose.yml` if you use it as is), then `docker compose up -d --build`; restart `8212-vigie` when `web/vigie.conf` changed. The database schema is upgraded automatically on the first request. Reload the interface with Ctrl+Shift+R.
 2. **Agents**: replace the `vigie` script and the whole `tasks/` directory, but never `vigie.conf` or `STATE_DIR`:
 
    ```sh
@@ -376,12 +421,13 @@ This deletes the administrator account (servers, services and history are kept),
 | `POST /api/agent/sync` | agent token | Send facts, receive configuration and requests |
 | `POST /api/agent/report` | agent token | Run report (running or final) |
 | `POST /api/agent/job` | agent token | Result of a check |
-| `POST /api/agent/data` | agent token | Structured run data (network inventory) |
+| `POST /api/agent/data` | agent token | Structured run data (network inventory, Docker inventory) |
 | `GET /api/homepage` | read key | Homepage summary |
 | `GET /api/auth/status`, `POST /api/auth/*` | public / session | Setup, sign-in, sign-out, password change |
 | `GET /api/state` | session | Dashboard state |
 | `GET·POST /api/admin/*` | session | Servers, services, order, requests, audit log |
-| `GET /api/admin/security`, `POST /api/admin/devices/*`, `POST /api/admin/families/*` | session | Security report; allowed list; devices; families and their ranges |
+| `GET /api/admin/security`, `POST /api/admin/devices/*`, `POST /api/admin/families/*` | session | Security report (with the risk analysis); allowed list; devices; families and their ranges |
+| `POST /api/admin/risk/accept`, `POST /api/admin/risk/summary` | session | Accept or reopen a finding; summary by the local language model |
 
 Errors are returned as `{"error": "English text", "code": "...", "params": {...}}`.
 
@@ -402,6 +448,11 @@ Start with `vigie-admin doctor`: it checks PHP extensions, mounted files, `VIGIE
 | Times in task logs off by a few hours | Agent older than 2.4, which exported the secrets file (and its `TZ` line) to tasks |
 | Nothing runs on OpenWRT | `vigie.conf` missing, `STATE_DIR` in RAM lost at reboot, or `cron` not enabled (`/etc/init.d/cron enable && /etc/init.d/cron start`) |
 | `Docker Compose is configured to build using Bake, but buildx isn't installed` | Harmless warning; set `COMPOSE_BAKE=false` or install the `buildx` plugin |
+| *The language model at … did not answer* | `VIGIE_LLM_URL` not reachable from the `vigie-api` container (address, port, firewall), or the model took more than 5 minutes |
+| *The language model refused the request (HTTP 401)* | Wrong or deleted key, or the user's group lacks the *API Keys* permission |
+| *… (HTTP 404/400)* with a model name | `VIGIE_LLM_MODEL` differs from the `id` returned by `/api/models`, or the user has no access to that model |
+| `docker-inventory`: *Docker is not reachable* | The agent does not run as root (or in the `docker` group) |
+| Probes skipped: *nc not found* | Install netcat (`apt install netcat-openbsd`); OpenWRT's BusyBox has it |
 
 ## Project layout
 
@@ -415,7 +466,7 @@ server/
   mariadb-init.sql        database and user creation
   api/
     public/index.php      front controller
-    inc/                  util, db, agent, state, auth, admin, security
+    inc/                  util, db, agent, state, auth, admin, security, risk
     bin/vigie-admin       command line
     schema.sql            applied and upgraded automatically
   web/

@@ -100,7 +100,7 @@ function doctor(): int
         $db = vigie_db();
         $line(true, 'connection', (string) $db->query('SELECT VERSION()')->fetchColumn());
         $tables = $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
-        foreach (['servers', 'services', 'jobs', 'runs', 'audit', 'admin', 'app_state', 'net_devices', 'net_events', 'net_scans', 'net_families'] as $t) {
+        foreach (['servers', 'services', 'jobs', 'runs', 'audit', 'admin', 'app_state', 'net_devices', 'net_events', 'net_scans', 'net_families', 'docker_hosts', 'docker_containers', 'risk_accepted', 'risk_summaries'] as $t) {
             $line(in_array($t, $tables, true), "table $t", in_array($t, $tables, true) ? '' : 'missing, run "vigie-admin db:init"');
         }
         if (in_array('admin', $tables, true)) {

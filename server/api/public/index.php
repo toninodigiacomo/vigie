@@ -9,6 +9,7 @@ require __DIR__ . '/../inc/state.php';
 require __DIR__ . '/../inc/auth.php';
 require __DIR__ . '/../inc/admin.php';
 require __DIR__ . '/../inc/security.php';
+require __DIR__ . '/../inc/risk.php';
 
 // Never print PHP messages into a response: they would corrupt the JSON.
 // Any warning becomes an error, logged and answered with a proper error code.
@@ -65,6 +66,9 @@ try {
     }
     if (preg_match('#^/api/admin/(security|devices|families)(/|$)#', $path)) {
         security_http($method, $path);
+    }
+    if (preg_match('#^/api/admin/risk(/|$)#', $path)) {
+        risk_http($method, $path);
     }
     if (str_starts_with($path, '/api/admin/')) {
         admin_http($method, $path);

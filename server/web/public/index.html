@@ -231,6 +231,32 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
   .rows.devices > div.row { grid-template-columns: 1fr; gap: .4rem; }
   .rows.netevents > * { grid-template-columns: 1fr 1fr; }
 }
+.risks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.risks > li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: .2rem 1rem; padding: .7rem .5rem; border-bottom: 1px solid var(--line); align-items: start; }
+.risks .badge { justify-self: start; }
+.risk-main p { margin: 0 0 .2rem; }
+.risk-head .target { color: var(--muted); margin-left: .35rem; }
+.risk-head .target .dev-name { display: inline; }
+.risks .why { color: var(--muted); font-size: .85rem; }
+.risks .fix { font-size: .85rem; }
+.risks .fix b { font-weight: 600; }
+.risk-more > .risks { margin-top: .25rem; }
+.riskcounts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .25rem 0 1rem; }
+.risk-more { margin: .5rem 0 0; }
+.risk-more > summary, .ctr-rest summary { cursor: pointer; color: var(--muted); padding: .5rem; }
+.llm { border: 1px solid var(--line); border-radius: 6px; padding: .9rem 1rem; margin: 0 0 1rem; background: var(--surface); max-width: 60rem; }
+.llm.off { background: none; }
+.llm-head { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: .5rem; }
+.llm-head .btn { margin-left: auto; }
+.llm-text { white-space: pre-line; line-height: 1.55; margin: .5rem 0; }
+.ctr-host { font-size: 1rem; margin: 1.25rem 0 .5rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; }
+.ctr-host .muted { font-weight: 400; }
+.rows.containers > div.row { grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 1.6fr) 9rem; }
+.chip.pub { border-color: var(--run); }
+.chip.warn { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
+.chip .seen { color: var(--ok); font-size: .7rem; }
+@media (max-width: 760px) { .rows.containers > div.row { grid-template-columns: 1fr; gap: .4rem; } .llm-head .btn { margin-left: 0; }
+  .risks > li { grid-template-columns: 1fr; } .risk-act { justify-self: start; } }
 /* Network map: metro lines, vertical trunk on the left */
 .maptools { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; margin: .75rem 0 1rem; }
 .maptools input[type=text] { width: 20rem; max-width: 100%; }
@@ -414,6 +440,125 @@ const I18N = {
     "sec.import_errors": "Lines ignored (invalid MAC): {lines}.",
     "sec.ev_rejected": "Refused, back",
     "err.mac_invalid": "Invalid MAC address: 12 hexadecimal digits expected, for example 74:56:3c:54:77:4e",
+    "risk.ctr_db_published.title": "{service} published on the whole network",
+    "risk.ctr_db_published.why": "Port {port} of this container is bound to {bind}: any device of the network can reach the database directly, without going through the application.",
+    "risk.ctr_db_published.fix": "Remove the ports: mapping (the other containers reach it through the Docker network), or write 127.0.0.1: in front of the published port.",
+    "risk.ctr_docker_sock.title": "Access to the Docker socket",
+    "risk.ctr_docker_sock.why": "docker.sock is mounted: whoever takes control of this container controls Docker, so the whole server. Mounting it read-only (:ro) does not limit the API.",
+    "risk.ctr_docker_sock.fix": "Remove the mount if the application can do without it; otherwise put a socket proxy in front of it (for example tecnativa/docker-socket-proxy) that allows only what it needs, often just listing containers.",
+    "risk.ctr_privileged.title": "Privileged container",
+    "risk.ctr_privileged.why": "It has almost every right of the server (devices, kernel): a flaw in the application becomes a flaw of the server.",
+    "risk.ctr_privileged.fix": "Remove privileged: true and grant only what it needs (devices:, cap_add:).",
+    "risk.ctr_host_network.title": "Container on the host network",
+    "risk.ctr_host_network.why": "network_mode: host: every port it opens is reachable from the network, and Docker cannot restrict it.",
+    "risk.ctr_host_network.fix": "Use a Docker network and publish only the ports needed, if the application allows it (some need the host network to discover devices).",
+    "risk.ctr_caps.title": "Extra Linux capabilities",
+    "risk.ctr_caps.why": "Added: {caps}. They give part of root's power over the server.",
+    "risk.ctr_caps.fix": "Keep only the capabilities the application really needs.",
+    "risk.ctr_image_old.title": "Image older than a year",
+    "risk.ctr_image_old.why": "{image} was built {days} days ago: the security fixes published since are missing.",
+    "risk.ctr_image_old.fix": "Pull the current version (docker compose pull) and recreate the container.",
+    "risk.ctr_image_aging.title": "Image older than six months",
+    "risk.ctr_image_aging.why": "{image} was built {days} days ago: recent security fixes may be missing.",
+    "risk.ctr_image_aging.fix": "Pull the current version (docker compose pull) and recreate the container.",
+    "risk.ctr_tag_latest.title": "Version not pinned",
+    "risk.ctr_tag_latest.why": "{image} uses \"latest\" or no tag: an update can change the version without you noticing, and you cannot tell which one runs.",
+    "risk.ctr_tag_latest.fix": "Write the version in the compose file (for example mariadb:11.4), and update it on purpose.",
+    "risk.net_rejected.title": "Refused device on the network",
+    "risk.net_rejected.why": "This device ({mac}) was refused, and it is connected again.",
+    "risk.net_rejected.fix": "Find it and disconnect it; block its MAC address on the router (Wi-Fi MAC filter or firewall).",
+    "risk.net_unknown.title": "Device not approved",
+    "risk.net_unknown.why": "Seen on the network, but not in your allowed list.",
+    "risk.net_unknown.fix": "Identify it (vendor, name, ports), then allow or refuse it below.",
+    "risk.net_redis_noauth.title": "Redis without a password",
+    "risk.net_redis_noauth.why": "Port {port} answered a test without credentials: anyone on the network can read and change its data, and often take control of the server.",
+    "risk.net_redis_noauth.fix": "Set a password (requirepass) and stop publishing the port if only containers use it.",
+    "risk.net_memcached_open.title": "Memcached open",
+    "risk.net_memcached_open.why": "Port {port} returned its statistics without credentials: the data it caches is readable by anyone on the network.",
+    "risk.net_memcached_open.fix": "Stop publishing the port, or bind Memcached to 127.0.0.1 (-l 127.0.0.1).",
+    "risk.net_docker_api.title": "Docker API open",
+    "risk.net_docker_api.why": "Port {port} answered without authentication: anyone on the network can start a container with every right, and so control the server.",
+    "risk.net_docker_api.fix": "Close port 2375 now (remove -H tcp://… from dockerd); use the local socket, or TLS on port 2376 with client certificates.",
+    "risk.net_elastic_open.title": "Elasticsearch without authentication",
+    "risk.net_elastic_open.why": "Port {port} answered without credentials: its indexes can be read and deleted.",
+    "risk.net_elastic_open.fix": "Enable security (xpack.security.enabled: true) and stop publishing the port.",
+    "risk.net_mqtt_anonymous.title": "MQTT broker open to anonymous clients",
+    "risk.net_mqtt_anonymous.why": "Port {port} accepted a connection without a user name: anyone on the network can read your home automation messages and send commands.",
+    "risk.net_mqtt_anonymous.fix": "Set allow_anonymous false and give each client its own account (mosquitto_passwd).",
+    "risk.net_telnet.title": "Telnet open",
+    "risk.net_telnet.why": "Port {port}: the password travels in clear text, and Telnet is a frequent target of the malware that attacks connected devices.",
+    "risk.net_telnet.fix": "Disable Telnet on this device and use SSH; if that is impossible, isolate the device on its own network.",
+    "risk.net_ftp.title": "FTP open",
+    "risk.net_ftp.why": "Port {port}: user name and password travel in clear text on the network.",
+    "risk.net_ftp.fix": "Use SFTP (over SSH), or FTPS at least.",
+    "risk.net_remote_desktop.title": "Remote desktop open",
+    "risk.net_remote_desktop.why": "Port {port} (VNC or RDP) is reachable from the whole network: a weak password gives control of the machine.",
+    "risk.net_remote_desktop.fix": "Restrict it to the devices that need it, with a strong password, and turn it off when unused.",
+    "risk.net_db_port.title": "{service} reachable from the network",
+    "risk.net_db_port.why": "Port {port} is open to the network. It asks for a password, but a database is usually meant only for the applications next to it.",
+    "risk.net_db_port.fix": "Check that it must be reachable; otherwise stop publishing the port or bind it to 127.0.0.1.",
+    "risk.title": "Risks: what to fix",
+    "risk.intro": "Found by fixed rules, from the Docker inventory of each server and from the network scan. Nothing leaves your network.",
+    "risk.n_high_one": "{n} high",
+    "risk.n_high_other": "{n} high",
+    "risk.n_medium_one": "{n} medium",
+    "risk.n_medium_other": "{n} medium",
+    "risk.n_low_one": "{n} low",
+    "risk.n_low_other": "{n} low",
+    "risk.sev_high": "High",
+    "risk.sev_medium": "Medium",
+    "risk.sev_low": "Low",
+    "risk.software": "Software: {s}",
+    "risk.fix": "Fix:",
+    "risk.accept": "Accept the risk",
+    "risk.reopen": "Reopen",
+    "risk.accept_prompt": "Why do you accept this risk? (optional, kept with the decision)",
+    "risk.accepted_ok": "Risk accepted: it no longer counts. Any new finding will still be reported.",
+    "risk.accepted_on": "Accepted on {d}",
+    "risk.accepted_n_one": "{n} accepted risk",
+    "risk.accepted_n_other": "{n} accepted risks",
+    "risk.none": "No open risk.",
+    "risk.verdict_high_one": "{n} high risk",
+    "risk.verdict_high_other": "{n} high risks",
+    "risk.llm_off": "Optional: a language model running on your network (for example Open WebUI) can write a short summary of these findings. See \"Risk summary\" in the README.",
+    "risk.llm_title": "Summary",
+    "risk.llm_where": "{model} on {host}, inside your network",
+    "risk.llm_go": "Write the summary",
+    "risk.llm_again": "Write it again",
+    "risk.llm_intro": "The model receives only the list of findings below and turns it into a few priorities. It decides nothing: the severities come from the rules.",
+    "risk.llm_outdated": "The findings changed since this summary was written.",
+    "risk.llm_meta": "Written {ago} by {model} from {n} finding(s), in {sec} s. Generated text: check it against the list.",
+    "risk.llm_wait": "{model} is writing… this can take a minute or two.",
+    "risk.containers": "Published containers",
+    "risk.containers_intro": "Containers with ports reachable from the network, server by server. ● = port seen open by the network scan. A port bound to 127.0.0.1 stays inside its server.",
+    "risk.no_inventory": "No Docker inventory yet. Add a \"Docker inventory\" service to each server running Docker, then run it.",
+    "risk.inv_line": "{n} container(s), Docker {v}, inventory {ago}",
+    "risk.inv_stale": "Inventory late",
+    "risk.none_published": "No port published on the network.",
+    "risk.internal_one": "{n} container without a published port",
+    "risk.internal_other": "{n} containers without a published port",
+    "risk.scope_all": "whole network",
+    "risk.scope_local": "this server only",
+    "risk.seen_open": "Seen open by the network scan",
+    "risk.seen_closed": "Not seen open by the network scan (firewall?)",
+    "risk.host_network": "host network",
+    "risk.flag_priv": "privileged",
+    "risk.flag_sock": "docker.sock",
+    "risk.state": "state: {s}",
+    "risk.image_age": "image {ago} old",
+    "risk.low_n_one": "{n} low risk",
+    "risk.low_n_other": "{n} low risks",
+    "risk.image_days_one": "image {n} day old",
+    "risk.image_days_other": "image {n} days old",
+    "err.risk_not_found": "Finding not found: it may have been fixed since",
+    "err.llm_not_configured": "No language model configured: set VIGIE_LLM_URL, VIGIE_LLM_KEY and VIGIE_LLM_MODEL",
+    "err.llm_nothing": "Nothing to summarise: no open finding",
+    "err.llm_unreachable": "The language model at {host} did not answer",
+    "err.llm_failed": "The language model refused the request (HTTP {status}) {detail}",
+    "task.docker-inventory": "Docker inventory",
+    "param.INCLUDE_STOPPED": "Also list stopped containers",
+    "param.PROBES": "Identify software versions, test unprotected services",
+    "param.help.net-scan.PROBES": "For each open port, nmap identifies the software and its version. Redis, Memcached, MQTT, Elasticsearch and the Docker API are also tested without credentials, as an intruder would: one read-only request, nothing is changed. Needs nc (netcat), present on OpenWRT.",
     "sec.title": "Security",
     "sec.unknown": "Unknown device",
     "sec.empty": "No network scan yet. Add a \"Network scan\" service to the server that routes your network (your router), then run it: every device it finds will be listed here.",
@@ -428,7 +573,7 @@ const I18N = {
     "sec.scan_stale": "Scan late",
     "sec.scan_line": "on {server}, {ago}, {n} device(s), {nets}",
     "sec.no_portscan": "ports not scanned",
-    "sec.todo": "To review",
+    "sec.todo": "Devices to review",
     "sec.first_run": "First scan of a network you already know?",
     "sec.approve_all": "Approve all {n}",
     "sec.confirm_all": "Approve every device currently listed as new, with the ports they expose now? Check the list first: a device approved by mistake will no longer be reported.",
@@ -707,6 +852,125 @@ const I18N = {
     "sec.import_errors": "Lignes ignorées (MAC invalide) : {lines}.",
     "sec.ev_rejected": "Refusé, de retour",
     "err.mac_invalid": "Adresse MAC invalide : 12 chiffres hexadécimaux attendus, par exemple 74:56:3c:54:77:4e",
+    "risk.ctr_db_published.title": "{service} publié sur tout le réseau",
+    "risk.ctr_db_published.why": "Le port {port} de ce conteneur est lié à {bind} : n'importe quel appareil du réseau peut joindre la base directement, sans passer par l'application.",
+    "risk.ctr_db_published.fix": "Supprime le mappage ports: (les autres conteneurs la joignent par le réseau Docker), ou ajoute 127.0.0.1: devant le port publié.",
+    "risk.ctr_docker_sock.title": "Accès au socket Docker",
+    "risk.ctr_docker_sock.why": "docker.sock est monté : qui prend le contrôle de ce conteneur contrôle Docker, donc tout le serveur. Le monter en lecture seule (:ro) ne limite pas l'API.",
+    "risk.ctr_docker_sock.fix": "Retire le montage si l'application peut s'en passer ; sinon, place devant un proxy du socket (par exemple tecnativa/docker-socket-proxy) qui n'autorise que le nécessaire, souvent la simple liste des conteneurs.",
+    "risk.ctr_privileged.title": "Conteneur privilégié",
+    "risk.ctr_privileged.why": "Il a presque tous les droits du serveur (périphériques, noyau) : une faille de l'application devient une faille du serveur.",
+    "risk.ctr_privileged.fix": "Retire privileged: true et accorde seulement ce dont il a besoin (devices:, cap_add:).",
+    "risk.ctr_host_network.title": "Conteneur sur le réseau de l'hôte",
+    "risk.ctr_host_network.why": "network_mode: host : chaque port qu'il ouvre est joignable depuis le réseau, sans que Docker puisse le restreindre.",
+    "risk.ctr_host_network.fix": "Utilise un réseau Docker et publie seulement les ports utiles, si l'application le permet (certaines en ont besoin pour découvrir les appareils).",
+    "risk.ctr_caps.title": "Capacités Linux supplémentaires",
+    "risk.ctr_caps.why": "Ajoutées : {caps}. Elles donnent une partie des pouvoirs de root sur le serveur.",
+    "risk.ctr_caps.fix": "Garde seulement celles dont l'application a vraiment besoin.",
+    "risk.ctr_image_old.title": "Image vieille de plus d'un an",
+    "risk.ctr_image_old.why": "{image} a été construite il y a {days} jours : les correctifs de sécurité publiés depuis manquent.",
+    "risk.ctr_image_old.fix": "Récupère la version actuelle (docker compose pull) et recrée le conteneur.",
+    "risk.ctr_image_aging.title": "Image vieille de plus de six mois",
+    "risk.ctr_image_aging.why": "{image} a été construite il y a {days} jours : des correctifs récents peuvent manquer.",
+    "risk.ctr_image_aging.fix": "Récupère la version actuelle (docker compose pull) et recrée le conteneur.",
+    "risk.ctr_tag_latest.title": "Version non figée",
+    "risk.ctr_tag_latest.why": "{image} utilise « latest » ou aucun tag : une mise à jour peut changer de version sans que tu le saches, et tu ne sais pas laquelle tourne.",
+    "risk.ctr_tag_latest.fix": "Indique la version dans le compose (par exemple mariadb:11.4) et mets-la à jour volontairement.",
+    "risk.net_rejected.title": "Appareil refusé sur le réseau",
+    "risk.net_rejected.why": "Cet appareil ({mac}) a été refusé, et il est de nouveau connecté.",
+    "risk.net_rejected.fix": "Trouve-le et déconnecte-le ; bloque son adresse MAC sur le routeur (filtre MAC du Wi-Fi ou pare-feu).",
+    "risk.net_unknown.title": "Appareil non approuvé",
+    "risk.net_unknown.why": "Vu sur le réseau, mais absent de ta liste d'appareils autorisés.",
+    "risk.net_unknown.fix": "Identifie-le (fabricant, nom, ports), puis autorise-le ou refuse-le plus bas.",
+    "risk.net_redis_noauth.title": "Redis sans mot de passe",
+    "risk.net_redis_noauth.why": "Le port {port} a répondu à un test sans identifiants : n'importe qui sur le réseau peut lire et modifier ses données, et souvent prendre le contrôle du serveur.",
+    "risk.net_redis_noauth.fix": "Définis un mot de passe (requirepass) et ne publie plus le port si seuls des conteneurs l'utilisent.",
+    "risk.net_memcached_open.title": "Memcached ouvert",
+    "risk.net_memcached_open.why": "Le port {port} a donné ses statistiques sans identifiants : les données en cache sont lisibles par n'importe qui sur le réseau.",
+    "risk.net_memcached_open.fix": "Ne publie plus le port, ou limite Memcached à 127.0.0.1 (-l 127.0.0.1).",
+    "risk.net_docker_api.title": "API Docker ouverte",
+    "risk.net_docker_api.why": "Le port {port} a répondu sans authentification : n'importe qui sur le réseau peut lancer un conteneur avec tous les droits, donc contrôler le serveur.",
+    "risk.net_docker_api.fix": "Ferme le port 2375 tout de suite (retire -H tcp://… de dockerd) ; utilise le socket local, ou TLS sur le port 2376 avec certificats clients.",
+    "risk.net_elastic_open.title": "Elasticsearch sans authentification",
+    "risk.net_elastic_open.why": "Le port {port} a répondu sans identifiants : ses index peuvent être lus et supprimés.",
+    "risk.net_elastic_open.fix": "Active la sécurité (xpack.security.enabled: true) et ne publie plus le port.",
+    "risk.net_mqtt_anonymous.title": "Broker MQTT ouvert aux anonymes",
+    "risk.net_mqtt_anonymous.why": "Le port {port} a accepté une connexion sans nom d'utilisateur : n'importe qui sur le réseau peut lire tes messages domotiques et envoyer des commandes.",
+    "risk.net_mqtt_anonymous.fix": "Mets allow_anonymous false et donne un compte à chaque client (mosquitto_passwd).",
+    "risk.net_telnet.title": "Telnet ouvert",
+    "risk.net_telnet.why": "Port {port} : le mot de passe circule en clair, et Telnet est une cible fréquente des logiciels malveillants qui attaquent les objets connectés.",
+    "risk.net_telnet.fix": "Désactive Telnet sur cet appareil et utilise SSH ; si c'est impossible, isole l'appareil sur son propre réseau.",
+    "risk.net_ftp.title": "FTP ouvert",
+    "risk.net_ftp.why": "Port {port} : nom d'utilisateur et mot de passe circulent en clair sur le réseau.",
+    "risk.net_ftp.fix": "Utilise SFTP (par SSH), ou au moins FTPS.",
+    "risk.net_remote_desktop.title": "Bureau à distance ouvert",
+    "risk.net_remote_desktop.why": "Le port {port} (VNC ou RDP) est joignable depuis tout le réseau : un mot de passe faible donne le contrôle de la machine.",
+    "risk.net_remote_desktop.fix": "Limite-le aux appareils qui en ont besoin, avec un mot de passe solide, et coupe-le quand tu ne t'en sers pas.",
+    "risk.net_db_port.title": "{service} joignable depuis le réseau",
+    "risk.net_db_port.why": "Le port {port} est ouvert au réseau. Il demande un mot de passe, mais une base de données ne sert en général qu'aux applications voisines.",
+    "risk.net_db_port.fix": "Vérifie qu'il doit être joignable ; sinon, ne publie plus le port ou limite-le à 127.0.0.1.",
+    "risk.title": "Risques : ce qu'il faut traiter",
+    "risk.intro": "Établis par des règles fixes, à partir de l'inventaire Docker de chaque serveur et du scan du réseau. Aucune donnée ne sort de ton réseau.",
+    "risk.n_high_one": "{n} élevé",
+    "risk.n_high_other": "{n} élevés",
+    "risk.n_medium_one": "{n} moyen",
+    "risk.n_medium_other": "{n} moyens",
+    "risk.n_low_one": "{n} faible",
+    "risk.n_low_other": "{n} faibles",
+    "risk.sev_high": "Élevé",
+    "risk.sev_medium": "Moyen",
+    "risk.sev_low": "Faible",
+    "risk.software": "Logiciel : {s}",
+    "risk.fix": "À faire :",
+    "risk.accept": "Accepter le risque",
+    "risk.reopen": "Rouvrir",
+    "risk.accept_prompt": "Pourquoi acceptes-tu ce risque ? (facultatif, gardé avec la décision)",
+    "risk.accepted_ok": "Risque accepté : il ne compte plus. Tout nouveau constat sera quand même signalé.",
+    "risk.accepted_on": "Accepté le {d}",
+    "risk.accepted_n_one": "{n} risque accepté",
+    "risk.accepted_n_other": "{n} risques acceptés",
+    "risk.none": "Aucun risque ouvert.",
+    "risk.verdict_high_one": "{n} risque élevé",
+    "risk.verdict_high_other": "{n} risques élevés",
+    "risk.llm_off": "Facultatif : un modèle de langage qui tourne dans ton réseau (par exemple Open WebUI) peut rédiger une courte synthèse de ces constats. Voir « Risk summary » dans le README.",
+    "risk.llm_title": "Synthèse",
+    "risk.llm_where": "{model} sur {host}, dans ton réseau",
+    "risk.llm_go": "Rédiger la synthèse",
+    "risk.llm_again": "Réécrire la synthèse",
+    "risk.llm_intro": "Le modèle reçoit seulement la liste des constats ci-dessous et en tire quelques priorités. Il ne décide de rien : les niveaux viennent des règles.",
+    "risk.llm_outdated": "Les constats ont changé depuis cette synthèse.",
+    "risk.llm_meta": "Rédigée {ago} par {model} à partir de {n} constat(s), en {sec} s. Texte généré : vérifie-le avec la liste.",
+    "risk.llm_wait": "{model} rédige… cela peut prendre une ou deux minutes.",
+    "risk.containers": "Conteneurs publiés",
+    "risk.containers_intro": "Conteneurs dont des ports sont joignables depuis le réseau, serveur par serveur. ● = port vu ouvert par le scan du réseau. Un port lié à 127.0.0.1 reste à l'intérieur de son serveur.",
+    "risk.no_inventory": "Pas encore d'inventaire Docker. Ajoute un service « Inventaire Docker » à chaque serveur qui fait tourner Docker, puis lance-le.",
+    "risk.inv_line": "{n} conteneur(s), Docker {v}, inventaire {ago}",
+    "risk.inv_stale": "Inventaire en retard",
+    "risk.none_published": "Aucun port publié sur le réseau.",
+    "risk.internal_one": "{n} conteneur sans port publié",
+    "risk.internal_other": "{n} conteneurs sans port publié",
+    "risk.scope_all": "tout le réseau",
+    "risk.scope_local": "ce serveur seulement",
+    "risk.seen_open": "Vu ouvert par le scan du réseau",
+    "risk.seen_closed": "Pas vu ouvert par le scan du réseau (pare-feu ?)",
+    "risk.host_network": "réseau de l'hôte",
+    "risk.flag_priv": "privilégié",
+    "risk.flag_sock": "docker.sock",
+    "risk.state": "état : {s}",
+    "risk.image_age": "image vieille de {ago}",
+    "risk.low_n_one": "{n} risque faible",
+    "risk.low_n_other": "{n} risques faibles",
+    "risk.image_days_one": "image de {n} jour",
+    "risk.image_days_other": "image de {n} jours",
+    "err.risk_not_found": "Constat introuvable : il a peut-être été corrigé depuis",
+    "err.llm_not_configured": "Aucun modèle de langage configuré : renseigne VIGIE_LLM_URL, VIGIE_LLM_KEY et VIGIE_LLM_MODEL",
+    "err.llm_nothing": "Rien à synthétiser : aucun constat ouvert",
+    "err.llm_unreachable": "Le modèle de langage sur {host} n'a pas répondu",
+    "err.llm_failed": "Le modèle de langage a refusé la demande (HTTP {status}) {detail}",
+    "task.docker-inventory": "Inventaire Docker",
+    "param.INCLUDE_STOPPED": "Lister aussi les conteneurs arrêtés",
+    "param.PROBES": "Identifier les logiciels et tester les services sans mot de passe",
+    "param.help.net-scan.PROBES": "Pour chaque port ouvert, nmap identifie le logiciel et sa version. Redis, Memcached, MQTT, Elasticsearch et l'API Docker sont aussi testés sans identifiants, comme le ferait un intrus : une seule requête de lecture, rien n'est modifié. Nécessite nc (netcat), présent sur OpenWRT.",
     "sec.title": "Sécurité",
     "sec.unknown": "Appareil inconnu",
     "sec.empty": "Aucun scan du réseau pour l'instant. Ajoute un service « Scan du réseau » sur le serveur qui route ton réseau (ton routeur), puis lance-le : chaque appareil trouvé sera listé ici.",
@@ -721,7 +985,7 @@ const I18N = {
     "sec.scan_stale": "Scan en retard",
     "sec.scan_line": "sur {server}, {ago}, {n} appareil(s), {nets}",
     "sec.no_portscan": "ports non analysés",
-    "sec.todo": "À examiner",
+    "sec.todo": "Appareils à examiner",
     "sec.first_run": "Premier scan d'un réseau que tu connais déjà ?",
     "sec.approve_all": "Tout approuver ({n})",
     "sec.confirm_all": "Approuver tous les appareils actuellement listés comme nouveaux, avec les ports qu'ils exposent maintenant ? Vérifie la liste avant : un appareil approuvé par erreur ne sera plus signalé.",
@@ -2077,6 +2341,84 @@ function secMap(r) {
     </div>`;
 }
 
+// ═══ Risk analysis: findings from fixed rules, optional summary by a local model ═══
+const RISK_LV = { high: 'err', medium: 'warn', low: 'idle' };
+let secLowOpen = false;
+const riskText = (f, part) => t(`risk.${f.rule}.${part}`, Object.fromEntries(Object.entries(f.params || {}).map(([k, v]) => [k, v ?? ''])));
+const portScope = p => p.scope === 'all' ? t('risk.scope_all') : p.scope === 'local' ? t('risk.scope_local') : p.host_ip;
+
+function riskItem(f) {
+  const soft = f.params?.software ? ' ' + esc(t('risk.software', { s: f.params.software })) : '';
+  const target = f.device_id ? `<button type="button" class="dev-name" data-dev="${f.device_id}">${esc(f.target)}</button>` : esc(f.target);
+  return `<li><span class="badge lv-${f.accepted ? 'idle' : RISK_LV[f.severity]}">${t('risk.sev_' + f.severity)}</span>
+    <div class="risk-main"><p class="risk-head"><strong>${esc(riskText(f, 'title'))}</strong> <span class="target">${target}</span></p>
+      <p class="why">${esc(riskText(f, 'why'))}${soft}</p>
+      <p class="fix"><b>${t('risk.fix')}</b> ${esc(riskText(f, 'fix'))}</p>
+      ${f.accepted ? `<p class="why">${esc(t('risk.accepted_on', { d: fullDate(f.accepted_at) }))}${f.note ? ' — ' + esc(f.note) : ''}</p>` : ''}</div>
+    <div class="risk-act">${f.accepted
+      ? `<button class="btn small" data-act="risk-reopen" data-key="${esc(f.key)}">${t('risk.reopen')}</button>`
+      : `<button class="btn small" data-act="risk-accept" data-key="${esc(f.key)}">${t('risk.accept')}</button>`}</div></li>`;
+}
+
+function riskSummary(rk) {
+  const open = rk.counts.high + rk.counts.medium + rk.counts.low;
+  if (!rk.llm) return `<div class="llm off"><p class="muted">${t('risk.llm_off')}</p></div>`;
+  const s = rk.summary;
+  return `<div class="llm" id="risk-sum">
+    <div class="llm-head"><strong>${t('risk.llm_title')}</strong>
+      <span class="muted">${esc(t('risk.llm_where', { model: rk.llm.model, host: rk.llm.host }))}</span>
+      <button class="btn small${s ? '' : ' primary'}" data-act="risk-summary" ${open ? '' : 'disabled'}>${t(s ? 'risk.llm_again' : 'risk.llm_go')}</button></div>
+    <div id="risk-sum-msg"></div>
+    ${s ? `${s.outdated ? msg('info', t('risk.llm_outdated')) : ''}
+      <div class="llm-text">${esc(s.text.replace(/\*\*/g, ''))}</div>
+      <p class="muted">${esc(t('risk.llm_meta', { ago: ago(s.at), model: s.model, n: s.findings, sec: Math.round(s.ms / 1000) }))}</p>`
+    : `<p class="muted">${t('risk.llm_intro')}</p>`}
+  </div>`;
+}
+
+function riskContainers(rk) {
+  if (!rk.containers.length) return `<p class="empty-note">${t('risk.no_inventory')}</p>`;
+  return rk.containers.map(h => {
+    const pub = h.containers.filter(c => c.ports.some(p => p.scope !== 'local') || c.host_network);
+    const rest = h.containers.filter(c => !pub.includes(c));
+    const rows = pub.map(c => {
+      const ports = c.host_network ? `<span class="chip warn">${t('risk.host_network')}</span>`
+        : c.ports.map(p => `<span class="chip ${p.scope === 'local' ? '' : 'pub'}" title="${esc(p.seen_open === true ? t('risk.seen_open') : p.seen_open === false ? t('risk.seen_closed') : '')}">${p.host_port} → ${p.port}/${esc(p.proto)} <small>${esc(portScope(p))}</small>${p.seen_open === true ? ' <b class="seen">●</b>' : ''}</span>`).join('');
+      const flags = [c.privileged && t('risk.flag_priv'), c.docker_sock && t('risk.flag_sock')].filter(Boolean)
+        .map(x => `<span class="chip warn">${esc(x)}</span>`).join('');
+      return `<div class="row"><span><strong>${esc(c.name)}</strong><small>${esc(c.image)}${c.state !== 'running' ? ' · ' + esc(t('risk.state', { s: c.state })) : ''}</small></span>
+        <span class="chips">${ports}${flags}</span>
+        <span class="muted">${c.image_created ? esc(tn('risk.image_days', Math.floor((nowS() - c.image_created) / 86400))) : ''}</span></div>`;
+    }).join('');
+    return `<h3 class="ctr-host">${esc(h.server)} <span class="muted">${esc(t('risk.inv_line', { n: h.total, v: h.docker_version || '?', ago: ago(h.at) }))}</span>
+        ${h.stale ? `<span class="badge lv-err">${t('risk.inv_stale')}</span>` : ''}</h3>
+      ${rows ? `<div class="rows containers">${rows}</div>` : `<p class="empty-note">${t('risk.none_published')}</p>`}
+      ${rest.length ? `<details class="ctr-rest"><summary>${esc(tn('risk.internal', rest.length))}</summary>
+        <p class="chips">${rest.map(c => `<span class="chip" title="${esc(c.image)}">${esc(c.name)}</span>`).join('')}</p></details>` : ''}`;
+  }).join('');
+}
+
+function secRisk(rk) {
+  if (!rk) return '';
+  const open = rk.findings.filter(f => !f.accepted), done = rk.findings.filter(f => f.accepted);
+  const main = open.filter(f => f.severity !== 'low'), low = open.filter(f => f.severity === 'low');
+  const c = rk.counts;
+  return `<h2 class="section">${t('risk.title')}</h2>
+    <p class="muted">${t('risk.intro')}</p>
+    <p class="riskcounts"><span class="badge lv-err">${esc(tn('risk.n_high', c.high))}</span>
+      <span class="badge lv-warn">${esc(tn('risk.n_medium', c.medium))}</span>
+      <span class="badge lv-idle">${esc(tn('risk.n_low', c.low))}</span></p>
+    ${riskSummary(rk)}
+    ${main.length ? `<ul class="risks">${main.map(riskItem).join('')}</ul>` : `<p class="empty-note">${t('risk.none')}</p>`}
+    ${low.length ? `<details class="risk-more"${secLowOpen ? ' open' : ''}><summary>${esc(tn('risk.low_n', low.length))}</summary>
+      <ul class="risks">${low.map(riskItem).join('')}</ul></details>` : ''}
+    ${done.length ? `<details class="risk-more"><summary>${esc(tn('risk.accepted_n', done.length))}</summary>
+      <ul class="risks">${done.map(riskItem).join('')}</ul></details>` : ''}
+    <h2 class="section">${t('risk.containers')}</h2>
+    <p class="muted">${t('risk.containers_intro')}</p>
+    ${riskContainers(rk)}`;
+}
+
 function renderSecurity() {
   const r = secData;
   const famList = `<datalist id="dl-fam">${[...new Set([...(r.families || []).map(f => f.name), ...r.devices.map(d => d.category).filter(Boolean), ...famSuggestions()])]
@@ -2085,11 +2427,15 @@ function renderSecurity() {
     $app.innerHTML = `<section class="verdict"><h1>${t('sec.title')}</h1>
       <p class="sub">${t('sec.empty')}</p>
       <div class="actions"><a class="btn primary" href="#/servers">${t('sec.empty_action')}</a></div></section>
+      <div id="sec-msg"></div>${r.risk?.containers.length ? secRisk(r.risk) : ''}
       ${secAllowForm()}${famList}`;
     return;
   }
   const c = r.counts;
-  const issues = c.new + c.ports + c.absent + c.rejected + c.stale;
+  const rc = r.risk?.counts || { high: 0, medium: 0 };
+  // Unknown and refused devices are already counted by the network part
+  const riskIssues = (r.risk?.findings || []).filter(f => !f.accepted && f.severity !== 'low' && f.rule !== 'net_unknown' && f.rule !== 'net_rejected').length;
+  const issues = c.new + c.ports + c.absent + c.rejected + c.stale + riskIssues;
   const last = r.scans[0];
   const order = { rejected: 0, absent: 1, ports: 2, new: 3 };
   const todo = r.devices.filter(d => d.state in order).sort((a, b) => order[a.state] - order[b.state]);
@@ -2142,9 +2488,10 @@ function renderSecurity() {
 
   $app.innerHTML = `<section class="verdict">
       <h1>${issues === 0 ? t('sec.all_good') : esc(tn('sec.issues', issues))}</h1>
-      <p class="sub">${esc(tn('sec.devices', r.devices.length))}${last ? ', ' + esc(t('sec.last_scan', { ago: ago(last.at) })) : ''}.</p>
+      <p class="sub">${esc(tn('sec.devices', r.devices.length))}${last ? ', ' + esc(t('sec.last_scan', { ago: ago(last.at) })) : ''}${rc.high ? ', ' + esc(tn('risk.verdict_high', rc.high)) : ''}.</p>
       ${scanLines ? `<ul class="attention">${scanLines}</ul>` : ''}</section>
     <div id="sec-msg"></div>
+    ${secRisk(r.risk)}
     ${todo.length ? `<h2 class="section">${t('sec.todo')}</h2>
       ${c.new > 1 ? `<p class="muted">${t('sec.first_run')} <button class="btn small" data-act="approve-all">${esc(t('sec.approve_all', { n: c.new }))}</button></p>` : ''}
       <ul class="todos">${todoRows}</ul>` : ''}
@@ -2242,6 +2589,7 @@ $app.addEventListener('submit', async e => {
   } catch (err) { showError(box, err); window.scrollTo(0, 0); }
 });
 $app.addEventListener('change', e => { if (e.target.classList?.contains('fam-color')) e.target.dataset.changed = '1'; });
+$app.addEventListener('toggle', e => { if (e.target.matches?.('details.risk-more') && e.target.querySelector('summary')?.textContent.match(/\d/) && !e.target.querySelector('[data-act=risk-reopen]')) secLowOpen = e.target.open; }, true);
 // Renaming a line in place, from the map
 $app.addEventListener('submit', async e => {
   if (!e.target.classList.contains('mrename')) return;
@@ -2340,6 +2688,22 @@ $app.addEventListener('click', async e => {
       [ids[i], ids[j]] = [ids[j], ids[i]];
       await api('admin/families/order', { ids });
       await viewSecurity();
+      return;
+    } else if (act === 'risk-accept') {
+      const why = prompt(t('risk.accept_prompt'), '');
+      if (why === null) return;
+      await api('admin/risk/accept', { key: b.dataset.key, accepted: true, note: why });
+      note = t('risk.accepted_ok');
+    } else if (act === 'risk-reopen') {
+      await api('admin/risk/accept', { key: b.dataset.key, accepted: false });
+    } else if (act === 'risk-summary') {
+      const out = document.getElementById('risk-sum-msg');
+      b.disabled = true;
+      out.innerHTML = `<p class="waiting">${esc(t('risk.llm_wait', { model: secData.risk.llm.model }))}</p>`;
+      try { await api('admin/risk/summary', { lang: LANG }); }
+      catch (err) { b.disabled = false; showError(out, err); return; }
+      await viewSecurity();
+      document.getElementById('risk-sum')?.scrollIntoView({ block: 'nearest' });
       return;
     } else if (act === 'import') {
       const r = await api('admin/devices/import', { text: document.getElementById('imp-text').value });

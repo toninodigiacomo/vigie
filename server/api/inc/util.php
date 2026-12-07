@@ -23,7 +23,7 @@ const VIGIE_PARAM_TYPES = [
 ];
 
 /** Increase whenever schema.sql changes: the API then applies it on its own. */
-const VIGIE_SCHEMA_VERSION = 10;
+const VIGIE_SCHEMA_VERSION = 11;
 
 /**
  * Renamed tasks: new name => former name. Agents that still ship the former
@@ -180,6 +180,11 @@ const VIGIE_MESSAGES = [
     'color_invalid'           => 'Invalid colour: #rrggbb expected',
     'mac_invalid'             => 'Invalid MAC address: 12 hexadecimal digits expected, for example 74:56:3c:54:77:4e',
     'data_kind_invalid'       => 'Unknown data kind',
+    'risk_not_found'          => 'Finding not found: it may have been fixed since',
+    'llm_not_configured'      => 'No language model configured: set VIGIE_LLM_URL, VIGIE_LLM_KEY and VIGIE_LLM_MODEL',
+    'llm_nothing'             => 'Nothing to summarise: no open finding',
+    'llm_unreachable'         => 'The language model at {host} did not answer',
+    'llm_failed'              => 'The language model refused the request (HTTP {status}) {detail}',
     'order_invalid'           => 'The order must list every service of the server exactly once',
     // Parameter validation (details of params_rejected)
     'param_unknown'           => 'Unknown parameter for {task}: {name}',
