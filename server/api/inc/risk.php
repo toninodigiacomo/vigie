@@ -366,6 +366,7 @@ function risk_summarize(string $lang, string $actor): array
           names its target (server / container, or device) and says what to do. Group findings that share
           the same fix. Plain text only: no headings, tables, bold or code blocks.
         TXT;
+    'max_tokens' => 1500
     $user = "Findings (" . count($findings) . "):\n" . risk_llm_facts($findings);
 
     $body = json_encode(['model' => $llm['model'], 'stream' => false, 'temperature' => 0.2,
