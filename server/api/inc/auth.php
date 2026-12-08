@@ -142,8 +142,11 @@ function vigie_require_admin(): void
     if (!vigie_is_logged_in()) {
         vigie_error('session_required', [], 401, ['auth' => vigie_admin_exists() ? 'login' : 'setup']);
     }
+    // Release the session lock: PHP keeps the session file locked until the request ends, so a slow
+    // request (the language model summary, up to 5 minutes) would hold every other request of the
+    // same browser, and the reverse proxy would answer 504 to all of them. Admin routes only read it.
+    session_write_close();
 }
-
 /**
  * Opens an authenticated session. With $remember, the cookie is persistent and the
  * session lasts 7 days; it is still bound to the account's state (see above).
