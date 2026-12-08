@@ -368,7 +368,7 @@ function risk_summarize(string $lang, string $actor): array
         TXT;
     $user = "Findings (" . count($findings) . "):\n" . risk_llm_facts($findings);
 
-    $body = json_encode(['model' => $llm['model'], 'stream' => false, 'temperature' => 0.2, 'max_tokens' => 1500,
+    $body = json_encode(['model' => $llm['model'], 'stream' => false, 'temperature' => 0.2, 'max_tokens' => 1500, 'max_tokens' => 4096,
         'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]]], JSON_UNESCAPED_UNICODE);
     set_time_limit(320);
     $ctx = stream_context_create(['http' => [
